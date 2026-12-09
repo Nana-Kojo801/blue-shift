@@ -63,3 +63,16 @@ describe('spray scenario', () => {
     expect(evs.some((e) => e.fields.src_ip === SPRAY_IP)).toBe(false)
   })
 })
+
+describe('stats parsing', () => {
+  it('accepts space-separated aggregations like SPL', () => {
+    const evs = sprayScenario(3).history(Date.now(), 10)
+    const a = runQuery('index=auth | stats count dc(user) as users by src_ip', evs)
+    const b = runQuery('index=auth | stats count, dc(user) as users by src_ip', evs)
+    expect(a).toEqual(b)
+    expect(a.kind === 'table' && a.columns).toEqual(['src_ip', 'count', 'users'])
+  })
+  it('reports unreadable aggregations', () => {
+    expect(() => runQuery('index=auth | stats avg(x)', [])).toThrow(/can't read/)
+  })
+})

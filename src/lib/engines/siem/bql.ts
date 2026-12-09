@@ -85,9 +85,15 @@ interface Agg { fn: 'count' | 'dc' | 'sum' | 'max' | 'min'; field?: string; as: 
 function parseStats(args: string): { aggs: Agg[]; by: string[] } {
   const [aggPart, byPart] = args.split(/\s+by\s+/i)
   const aggs: Agg[] = []
-  for (const raw of aggPart.split(',').map((s) => s.trim()).filter(Boolean)) {
-    const m = /^(count|dc|sum|max|min)(?:\(([\w.]+)\))?(?:\s+as\s+(\w+))?$/i.exec(raw)
-    if (!m) throw new BqlError(`stats: can't read "${raw}"`)
+  // Aggregations may be comma- or space-separated (SPL accepts both).
+  const re = /\s*(count|dc|sum|max|min)(?:\(([\w.]+)\))?(?:\s+as\s+(\w+))?\s*,?/iy
+  const text = aggPart.trim()
+  let pos = 0
+  while (pos < text.length) {
+    re.lastIndex = pos
+    const m = re.exec(text)
+    if (!m || m[0].length === 0) throw new BqlError(`stats: can't read "${text.slice(pos).trim()}"`)
+    pos = re.lastIndex
     const fn = m[1].toLowerCase() as Agg['fn']
     if (fn !== 'count' && !m[2]) throw new BqlError(`${fn}() needs a field`)
     aggs.push({ fn, field: m[2], as: m[3] ?? (fn === 'count' ? 'count' : `${fn}(${m[2]})`) })
@@ -141,57 +147,59 @@ export function runQuery(query: string, source: readonly LogEvent[]): QueryResul
 
   for (const seg of segments) {
     if (!seg) throw new BqlError('Empty command after "|"')
+    // Snapshot per stage so TypeScript can narrow the union without circular inference.
+    const cur = result as QueryResult
     const [cmd, ...rest] = seg.split(/\s+/)
     const args = rest.join(' ')
     switch (cmd.toLowerCase()) {
       case 'stats':
-        if (result.kind !== 'events') throw new BqlError('stats must come before other table commands')
-        result = stats(result.events, args)
+        if (cur.kind !== 'events') throw new BqlError('stats must come before other table commands')
+        result = stats(cur.events, args)
         break
       case 'where': {
         const t = parseTerm(args.replace(/\s*(!=|>=|<=|=|>|<)\s*/, '$1'))
         if (!t.field) throw new BqlError('where needs a comparison, e.g. where count > 20')
-        if (result.kind === 'table') result = { ...result, rows: result.rows.filter((r) => cmp(r[t.field!], t.op, t.value)) }
-        else result = { ...result, events: result.events.filter((e) => matchTerm(e, t)) }
+        if (cur.kind === 'table') result = { ...cur, rows: cur.rows.filter((r) => cmp(r[t.field!], t.op, t.value)) }
+        else result = { ...cur, events: cur.events.filter((e) => matchTerm(e, t)) }
         break
       }
       case 'sort': {
         const desc = args.trim().startsWith('-')
         const f = args.trim().replace(/^[-+]/, '')
         const get = (x: Record<string, FieldValue> | LogEvent) =>
-          (result.kind === 'table' ? (x as Record<string, FieldValue>)[f] : getField(x as LogEvent, f)) ?? ''
+          (cur.kind === 'table' ? (x as Record<string, FieldValue>)[f] : getField(x as LogEvent, f)) ?? ''
         const sorter = (a: Record<string, FieldValue> | LogEvent, b: Record<string, FieldValue> | LogEvent) => {
           const va = get(a), vb = get(b)
           const r = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb))
           return desc ? -r : r
         }
-        if (result.kind === 'table') result = { ...result, rows: [...result.rows].sort(sorter) }
-        else result = { ...result, events: [...result.events].sort(sorter) }
+        if (cur.kind === 'table') result = { ...cur, rows: [...cur.rows].sort(sorter) }
+        else result = { ...cur, events: [...cur.events].sort(sorter) }
         break
       }
       case 'head': {
         const n = Number(args || 10)
         if (!Number.isFinite(n) || n < 0) throw new BqlError('head takes a number')
-        if (result.kind === 'table') result = { ...result, rows: result.rows.slice(0, n) }
-        else result = { ...result, events: result.events.slice(0, n) }
+        if (cur.kind === 'table') result = { ...cur, rows: cur.rows.slice(0, n) }
+        else result = { ...cur, events: cur.events.slice(0, n) }
         break
       }
       case 'table': {
         const cols = args.split(/[,\s]+/).filter(Boolean)
         if (!cols.length) throw new BqlError('table needs field names')
-        const rows = result.kind === 'table'
-          ? result.rows.map((r) => Object.fromEntries(cols.map((c) => [c, r[c] ?? ''])))
-          : result.events.map((e) => Object.fromEntries(cols.map((c) => [c, getField(e, c) ?? ''])))
+        const rows = cur.kind === 'table'
+          ? cur.rows.map((r) => Object.fromEntries(cols.map((c) => [c, r[c] ?? ''])))
+          : cur.events.map((e) => Object.fromEntries(cols.map((c) => [c, getField(e, c) ?? ''])))
         result = { kind: 'table', columns: cols, rows }
         break
       }
       case 'dedup': {
         const f = args.trim()
         const seen = new Set<string>()
-        if (result.kind === 'events') {
-          result = { ...result, events: result.events.filter((e) => { const v = String(getField(e, f)); if (seen.has(v)) return false; seen.add(v); return true }) }
+        if (cur.kind === 'events') {
+          result = { ...cur, events: cur.events.filter((e) => { const v = String(getField(e, f)); if (seen.has(v)) return false; seen.add(v); return true }) }
         } else {
-          result = { ...result, rows: result.rows.filter((r) => { const v = String(r[f]); if (seen.has(v)) return false; seen.add(v); return true }) }
+          result = { ...cur, rows: cur.rows.filter((r) => { const v = String(r[f]); if (seen.has(v)) return false; seen.add(v); return true }) }
         }
         break
       }

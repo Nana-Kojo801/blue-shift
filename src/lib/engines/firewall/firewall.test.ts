@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { evaluate, inCidr, ipToInt, shadowed, toIptables, type Packet, type Rule } from './index'
+import { evaluate, inCidr, ipToInt, shadowed, toIptables, conflicts, type Packet, type Rule } from './index'
 
 const web: Packet = { proto: 'tcp', srcZone: 'WAN', srcIp: '203.0.113.9', dstZone: 'DMZ', dstIp: '10.10.20.10', dport: 443 }
 const rdp: Packet = { ...web, dstZone: 'LAN', dstIp: '10.10.30.5', dport: 3389 }
@@ -51,5 +51,18 @@ describe('firewall engine', () => {
   it('renders iptables syntax', () => {
     expect(toIptables({ id: 'x', action: 'deny', proto: 'tcp', src: 'WAN', dst: '10.10.30.0/24', dport: 3389 }, { WAN: 'eth0' }))
       .toBe('-A FORWARD -i eth0 -d 10.10.30.0/24 -p tcp --dport 3389 -j DROP')
+  })
+})
+
+describe('conflicts', () => {
+  it('flags an earlier allow that overrides part of a later deny', () => {
+    const rules: Rule[] = [
+      { id: 'web', action: 'allow', proto: 'tcp', src: 'WAN', dst: 'DMZ', dport: 443 },
+      { id: 'rdp', action: 'allow', proto: 'tcp', src: 'any', dst: 'MGMT', dport: 3389 },
+      { id: 'mgmt', action: 'deny', proto: 'tcp', src: 'WAN', dst: 'MGMT', dport: 'any' },
+    ]
+    expect(conflicts(rules)).toEqual([{ earlier: 'rdp', later: 'mgmt' }])
+    expect(conflicts([rules[0], rules[2], rules[1]])).toEqual([{ earlier: 'mgmt', later: 'rdp' }])
+    expect(conflicts(rules.map((r) => (r.id === 'rdp' ? { ...r, enabled: false } : r)))).toEqual([])
   })
 })

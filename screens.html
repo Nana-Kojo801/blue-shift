@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Blue Shift · Phase 2 screens</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  body { margin: 0; background: #060A14; color: #DCE6F3; font: 15px/1.5 system-ui, sans-serif; }
+  header { padding: 32px 40px 8px; } h1 { margin: 0; font-size: 22px; letter-spacing: .12em; } h1 span { color: #4FD1D9; }
+  p.sub { color: #7F92AE; margin: 4px 0 0; }
+  main { display: grid; gap: 36px; padding: 24px 40px 60px; }
+  section { background: #0A1222; border: 1px solid #18263F; padding: 18px; }
+  h2 { margin: 0 0 4px; font-size: 16px; color: #F2A541; } h2 a { color: #4FD1D9; font-size: 13px; margin-left: 10px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  img, video { width: 100%; display: block; border: 1px solid #18263F; }
+  small { color: #7F92AE; }
+</style>
+</head>
+<body>
+<header><h1>BLUE<span>SHIFT</span> · Phase 2 screens</h1><p class="sub">Full-resolution stills (before → after the player acts) and short live captures. Each title links to the running screen.</p></header>
+<main id="m"></main>
+<script>
+  const S = [
+    ['01-hub', null, 'hub', 'Office hub', 'Live office: walkers, lamps, rack LEDs, city lights, dust, hotspots into every tool, Kasa ping.'],
+    ['02-siem', '06-siem-contained', 'siem', 'Lantern · SIEM mid-incident', 'Live password spray. Real BQL engine, field stats, histogram, notables, entity pivot, block and disable.'],
+    ['03-firewall', '07-firewall-fixed', 'firewall', 'Gatekeeper · firewall', 'Every packet is evaluated by the rule engine. A vendor RDP rule overrides the management deny until fixed.'],
+    ['04-campus', '08-campus-caught', 'campus', 'Sentry · campus map', 'Place controls within budget, then run the night test from the wall breach to the data centre.'],
+    ['05-incident', '09-incident-contained', 'incident', 'Incident · ransomware', 'Two coworkers, one decision. The counter, the room light and the IR lifecycle react.'],
+  ]
+  document.getElementById('m').innerHTML = S.map(([a, b, r, t, d]) => `
+    <section><h2>${t}<a href="./#/${r}">open live →</a></h2><small>${d}</small>
+      <div class="row"><img src="docs/screens/${a}.jpg" alt="${t}">${b ? `<img src="docs/screens/${b}.jpg" alt="${t} after">` : `<video src="docs/screens/${a}.webm" autoplay muted loop playsinline></video>`}</div>
+      ${b ? `<div class="row"><video src="docs/screens/${a}.webm" autoplay muted loop playsinline></video><div></div></div>` : ''}
+    </section>`).join('')
+</script>
+</body>
+</html>

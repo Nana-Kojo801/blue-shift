@@ -109,6 +109,28 @@ export function shadowed(rules: readonly Rule[]): string[] {
   return out
 }
 
+/**
+ * Partial overlaps with opposite actions: an earlier rule that silently overrides part of a
+ * later one (e.g. "allow any → MGMT 3389" placed above "deny WAN → MGMT any").
+ */
+export interface Conflict { earlier: string; later: string }
+export function conflicts(rules: readonly Rule[]): Conflict[] {
+  const on = rules.filter((r) => r.enabled !== false)
+  const addrOverlap = (a: string, b: string) => a === 'any' || b === 'any' || a.toUpperCase() === b.toUpperCase() || (isAddr(a) && isAddr(b) && (inCidr(a.split('/')[0], b) || inCidr(b.split('/')[0], a)))
+  const range = (p: Rule['dport']): [number, number] => (p === 'any' ? [0, 65535] : typeof p === 'number' ? [p, p] : p)
+  const portOverlap = (a: Rule['dport'], b: Rule['dport']) => { const [a0, a1] = range(a), [b0, b1] = range(b); return a0 <= b1 && b0 <= a1 }
+  const out: Conflict[] = []
+  on.forEach((late, j) => {
+    for (let i = 0; i < j; i++) {
+      const e = on[i]
+      if (e.action === late.action) continue
+      if (!(e.proto === 'any' || late.proto === 'any' || e.proto === late.proto)) continue
+      if (addrOverlap(e.src, late.src) && addrOverlap(e.dst, late.dst) && portOverlap(e.dport, late.dport)) out.push({ earlier: e.id, later: late.id })
+    }
+  })
+  return out
+}
+
 export const WELL_KNOWN: Record<number, string> = {
   20: 'FTP-DATA', 21: 'FTP', 22: 'SSH', 23: 'TELNET', 25: 'SMTP', 53: 'DNS', 67: 'DHCP', 69: 'TFTP',
   80: 'HTTP', 88: 'KERBEROS', 110: 'POP3', 123: 'NTP', 143: 'IMAP', 161: 'SNMP', 389: 'LDAP',

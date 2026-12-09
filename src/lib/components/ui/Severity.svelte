@@ -1,6 +1,9 @@
+<script module lang="ts">
+  export type Sev = 'info' | 'low' | 'medium' | 'high' | 'critical'
+</script>
+
 <script lang="ts">
   import Icon from '$lib/components/icons/Icon.svelte'
-  export type Sev = 'info' | 'low' | 'medium' | 'high' | 'critical'
   let { sev, size = 14 }: { sev: Sev; size?: number } = $props()
   const map = {
     info: { icon: 'info', cls: 'text-cyan-400' },

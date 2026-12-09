@@ -10,7 +10,8 @@
   $effect(() => {
     const t = text
     n = settings.calm ? t.length : 0
-    if (settings.calm) { ondone?.(); return }
+    // Defer so a parent resetting its own `done` flag for the new line runs first.
+    if (settings.calm) { queueMicrotask(() => ondone?.()); return }
     let i = 0
     const id = setInterval(() => {
       i++

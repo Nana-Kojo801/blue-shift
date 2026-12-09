@@ -19,7 +19,7 @@
   }
   let { title, subtitle, icon, accent = 'cyan', class: klass = '', status, children, onclose }: Props = $props()
   let el: HTMLElement
-  const accentText = { cyan: 'text-cyan-400', amber: 'text-amber-400', coral: 'text-coral-500' }[accent]
+  const accentText = $derived({ cyan: 'text-cyan-400', amber: 'text-amber-400', coral: 'text-coral-500' }[accent])
 
   onMount(() => {
     sfx('open')

@@ -27,7 +27,7 @@
   })
 </script>
 
-<figure class={cn('portrait relative select-none transition-[transform,filter] duration-500 ease-out-expo', active ? 'is-active' : 'is-idle', klass)} aria-label={name}>
+<figure class={cn('portrait relative select-none transition-transform duration-500 ease-out-expo', active ? 'is-active' : 'is-idle', klass)} aria-label={name}>
   <div class="breathe calm-keep relative h-full w-full" style={flip ? 'transform:scaleX(-1)' : ''}>
     {#each shown as s (s.key)}
       <img src={s.src} alt="" draggable="false" class="swap absolute inset-0 h-full w-full object-contain object-bottom" />
@@ -39,8 +39,10 @@
 </figure>
 
 <style>
-  .portrait { filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55)); }
-  .is-idle { transform: translateY(14px) scale(0.97); filter: brightness(0.55) saturate(0.8) drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55)); }
+  /* Filters live on the static <img> (rasterised once); only transforms animate above it. */
+  .portrait img { filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55)); transition: filter 0.5s cubic-bezier(.16, 1, .3, 1); }
+  .is-idle { transform: translateY(18px) scale(0.96); }
+  .is-idle img { filter: brightness(0.42) saturate(0.7) drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55)); }
   .is-active { transform: translateY(0) scale(1); }
   .breathe { animation: breathe 4.4s ease-in-out infinite; transform-origin: 50% 100%; }
   .swap { animation: swapIn 0.24s cubic-bezier(.16, 1, .3, 1) both; }
