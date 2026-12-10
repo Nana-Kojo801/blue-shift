@@ -207,7 +207,7 @@ Every mission entry gives the core interaction and its **anti-reading device**: 
 | 9.4 | **Insider** | IAM+SIEM | 🟥 | D | 4.5 (UBA, DLP, FIM, NAC, EDR/XDR, DNS filtering, web filter), 4.6 (de-provisioning, PAM, JIT), 5.6 (insider threat, anomalous behaviour) | UBA flags Fiifi's behaviour; DLP catches the exfil; de-provision correctly and place a legal hold. | Behaviour sparkline breaks pattern; data packets visibly stopped at the edge. |
 | 9.5 | **BOSS: Blue Shift** | BOSS (all) | 🟥 | D+A+M | everything | Multi-front finale: predict Grey Heron's next move from the attacker's seat, defend with every tool, then present to the board. | Every system alive on the hub, which becomes a war room. |
 
-**Total: 69 missions** (9 bosses), about 9–12 hours of play.
+**Total: 68 missions** (9 bosses), about 9–12 hours of play.
 
 ## 6. Hub, scenes and world
 

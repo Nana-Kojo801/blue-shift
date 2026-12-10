@@ -11,6 +11,7 @@
   import { save } from '$lib/state/save.svelte'
   import { settings } from '$lib/state/settings.svelte'
   import { completedCount } from '$lib/state/progress'
+  import { ALL_IDS } from '$lib/data/shifts'
   import { sfx, music } from '$lib/audio/audio'
 
   /** Title: the tower at dusk, one lit window. New career, continue, or import a save. */
@@ -58,7 +59,7 @@
     {:else}
       {#if save.exists}
         <button class="btn-plate h-12 justify-start px-5 text-[13px]" onclick={() => { sfx('click'); router.go('hub') }}>
-          <Icon name="play" size={15} />Continue as {save.data.name}<span class="ml-auto font-mono normal-case tracking-normal opacity-70">{completedCount()} / 69</span>
+          <Icon name="play" size={15} />Continue as {save.data.name}<span class="ml-auto font-mono normal-case tracking-normal opacity-70">{completedCount()} / {ALL_IDS.length}</span>
         </button>
       {/if}
       <button class="{save.exists ? 'btn-ghost' : 'btn-plate'} h-12 justify-start px-5 text-[13px]" onclick={() => { naming = true; sfx('click') }}>

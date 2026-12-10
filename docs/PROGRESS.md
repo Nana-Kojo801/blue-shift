@@ -3,8 +3,8 @@
 ## Phase 1: Research and design ✅
 - `docs/objectives.md`: all 28 SY0-701 objectives with sub-bullets and domain weights.
 - `docs/research.md`: exam format, PBQ types, learning science, real tools, the offensive side, engagement, browser constraints.
-- `docs/game-design.md`: SikaRail world, cast, loop, 11 in-game tools, 9 Shifts and 69 missions.
-- `docs/coverage.md`: objective × mission matrix. 0 gaps. Attacker seat in 17 of 69 missions.
+- `docs/game-design.md`: SikaRail world, cast, loop, 11 in-game tools, 9 Shifts and 68 missions.
+- `docs/coverage.md`: objective × mission matrix. 0 gaps. Attacker seat in 17 of 68 missions.
 
 ## Phase 2: Visual direction ✅ (awaiting approval)
 - `docs/art-direction.md` ("Harmattan Dusk") and `docs/quality-references.md` (references plus a self-review checklist).

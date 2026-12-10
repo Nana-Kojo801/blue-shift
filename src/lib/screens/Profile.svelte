@@ -4,7 +4,7 @@
   import { save, SAVE_VERSION } from '$lib/state/save.svelte'
   import { completedCount } from '$lib/state/progress'
   import { router } from '$lib/state/router.svelte'
-  import { SHIFTS } from '$lib/data/shifts'
+  import { SHIFTS, ALL_IDS } from '$lib/data/shifts'
   import { settings } from '$lib/state/settings.svelte'
   import { sfx } from '$lib/audio/audio'
 
@@ -39,7 +39,7 @@
     <div class="hud-label !text-amber-300">Profile</div>
     <h1 class="font-display text-[28px] text-mist-50">{save.data.name}</h1>
     <div class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-5">
-      {#each [{ k: 'Missions', v: `${completedCount()}/69` }, { k: 'XP', v: save.data.xp.toLocaleString() }, { k: 'Codex', v: save.data.codex.length }, { k: 'Quick Calls', v: save.data.stats.quickCalls }, { k: 'Hours', v: hours }] as s}
+      {#each [{ k: 'Missions', v: `${completedCount()}/${ALL_IDS.length}` }, { k: 'XP', v: save.data.xp.toLocaleString() }, { k: 'Codex', v: save.data.codex.length }, { k: 'Quick Calls', v: save.data.stats.quickCalls }, { k: 'Hours', v: hours }] as s}
         <div class="chamfer glass p-4"><div class="font-display text-[24px] text-mist-50 num">{s.v}</div><div class="hud-label">{s.k}</div></div>
       {/each}
     </div>

@@ -54,10 +54,13 @@
     result = { score, evidence: [{ concept: stage.concept, ok: score >= 0.7 }], notes: [] }
     sfx(score >= 0.7 ? 'success' : 'fail')
   }
+  // A grace period before the first spread, so the player can read the map before it moves.
+  let armed = $state(false)
   onMount(() => {
     if (stage.mode !== 'contain') return
-    const iv = setInterval(spread, speed)
-    return () => clearInterval(iv)
+    let iv: ReturnType<typeof setInterval> | undefined
+    const t = setTimeout(() => { armed = true; iv = setInterval(spread, speed) }, speed * 2)
+    return () => { clearTimeout(t); clearInterval(iv) }
   })
 
   // ---------- route ----------
@@ -151,7 +154,7 @@
     </aside>
   </div>
   <StageFoot ready={false} checked={over} score={result?.score ?? 0} oncontinue={() => result && onfinish(result)} label={stage.mode === 'contain' ? 'Containing…' : 'In progress'}>
-    {#snippet status()}<span class="hud-label">{stage.mode === 'contain' ? (over ? 'Spread stopped' : `Tick ${ticks} · spreads every ${(speed / 1000).toFixed(1)}s`) : over ? (caught ? 'Detected by the blue team' : 'Objective reached') : `At ${N[at].label}`}</span>{/snippet}
+    {#snippet status()}<span class="hud-label">{stage.mode === 'contain' ? (over ? 'Spread stopped' : armed ? `Tick ${ticks} · spreads every ${(speed / 1000).toFixed(1)}s` : 'Read the map. Spreading starts in a moment…') : over ? (caught ? 'Detected by the blue team' : 'Objective reached') : `At ${N[at].label}`}</span>{/snippet}
   </StageFoot>
 </div>
 
