@@ -3,6 +3,7 @@
   import { fly, scale } from 'svelte/transition'
   import Icon from '$lib/components/icons/Icon.svelte'
   import StageFoot from '../StageFoot.svelte'
+  import { shuffle } from '../grade'
   import type { GraphStage, StageResult, Evidence } from '../types'
   import { settings } from '$lib/state/settings.svelte'
   import { sfx } from '$lib/audio/audio'
@@ -69,8 +70,13 @@
   let noise = $state(0)
   let pending = $state<string | null>(null)
   let used: Evidence[] = []
+  /** Techniques taken, shown with their noise only after the choice (the choice is the test). */
+  let log = $state<{ to: string; label: string; noise: number }[]>([])
+  // Option order shuffled per host so position does not hint at the quiet choice.
+  const moveOrder: Record<string, number[]> = Object.fromEntries(Object.entries(stage.moves ?? {}).map(([k, ms]) => [k, shuffle(ms.map((_, i) => i))]))
   const caught = $derived(noise >= 1)
-  function step(to: string, m: { noise: number; concept: string }) {
+  function step(to: string, m: { noise: number; concept: string; label: string }) {
+    log = [...log, { to, label: m.label, noise: m.noise }]
     noise = Math.min(1, noise + m.noise)
     used.push({ concept: m.concept, ok: m.noise < 0.35 })
     at = to
@@ -89,7 +95,7 @@
 
   const nodeCls = (id: string) => {
     if (stage.mode === 'contain') return isolated.has(id) ? (infected.has(id) ? 'n-iso-inf' : 'n-iso') : infected.has(id) ? 'n-inf' : N[id].critical ? 'n-crit' : ''
-    return id === at ? (caught ? 'n-inf' : 'n-at') : path.includes(id) ? 'n-path' : id === stage.goal ? 'n-crit' : reachable.includes(id) ? 'n-reach' : ''
+    return id === at ? (caught ? 'n-inf' : 'n-at') : path.includes(id) ? 'n-path' : id === stage.goal ? (reachable.includes(id) ? 'n-crit n-goal-reach' : 'n-crit') : reachable.includes(id) ? 'n-reach' : ''
   }
   const edgeCls = (a: string, b: string) => stage.mode === 'contain'
     ? (isolated.has(a) || isolated.has(b) ? 'e-cut' : infected.has(a) && infected.has(b) ? 'e-inf' : '')
@@ -120,11 +126,9 @@
           <div class="chamfer glass glass-blur p-3">
             <div class="hud-label mb-2">Technique to reach {N[pending].label}</div>
             <div class="grid gap-1.5">
-              {#each stage.moves[pending] as m}
-                <button class="tile !py-2" onclick={() => step(pending!, m)}>
-                  <span class="flex-1">{m.label}</span>
-                  <span class="flex gap-0.5" title="Noise">{#each Array(4) as _, i}<span class="h-3 w-1 rounded-sm {i < Math.ceil(m.noise * 4) ? 'bg-coral-500' : 'bg-ink-600'}"></span>{/each}</span>
-                </button>
+              {#each moveOrder[pending] ?? [] as mi}
+                {@const m = stage.moves[pending][mi]}
+                <button class="tile !py-2" onclick={() => step(pending!, m)}><span class="flex-1">{m.label}</span></button>
               {/each}
             </div>
           </div>
@@ -147,7 +151,18 @@
         <div class="hud-label mb-2">Detection</div>
         <div class="h-3 overflow-hidden rounded-full bg-ink-700"><div class="h-full origin-left rounded-full transition-transform duration-500 {noise > 0.66 ? 'bg-alarm-500' : noise > 0.33 ? 'bg-amber-400' : 'bg-jade-400'}" style="transform:scaleX({noise})"></div></div>
         <div class="mt-4 hud-label mb-1">Path</div>
-        <ol class="space-y-1 font-mono text-[12px]">{#each path as p, i}<li class="text-mist-100"><span class="text-mist-400">{i}.</span> {N[p].label}</li>{/each}</ol>
+        <ol class="space-y-2 font-mono text-[12px]">
+          <li class="text-mist-100"><span class="text-mist-400">0.</span> {N[stage.start].label}</li>
+          {#each log as l, i}
+            <li in:fly={{ x: 8, duration: settings.calm ? 0 : 220 }}>
+              <div class="text-mist-100"><span class="text-mist-400">{i + 1}.</span> {N[l.to].label}</div>
+              <div class="mt-0.5 flex items-center gap-2 pl-4 font-sans text-[11.5px] leading-snug {l.noise >= 0.35 ? 'text-coral-300' : 'text-jade-300'}">
+                <span class="flex shrink-0 gap-0.5" title="Noise">{#each Array(4) as _, k}<span class="h-2.5 w-1 rounded-sm {k < Math.ceil(l.noise * 4) ? (l.noise >= 0.35 ? 'bg-coral-500' : 'bg-jade-400') : 'bg-ink-600'}"></span>{/each}</span>
+                <span class="min-w-0">{l.label} · {l.noise >= 0.35 ? 'noisy' : 'quiet'}</span>
+              </div>
+            </li>
+          {/each}
+        </ol>
         <p class="mt-4 text-[12.5px] leading-snug text-mist-300">Click a glowing host, then pick how to get there. Quiet beats fast.</p>
         <div class="mt-3 rounded-sm bg-amber-400/5 p-2 text-[11px] leading-snug text-amber-200/80 ring-1 ring-amber-400/15">Authorised engagement · signed rules of engagement · simulated range.</div>
       {/if}
@@ -175,5 +190,7 @@
   .n-path .disc { color: #f2a541; box-shadow: 0 0 0 1px #f2a541; }
   /* Static ring so the cue survives calm mode; the pulse is an extra. */
   .n-reach .disc { color: #c9f6f8; background: #0e2a36; box-shadow: 0 0 0 2px rgba(139, 230, 234, 0.75), 0 0 18px -4px #4fd1d9; animation: reach 1.4s ease-in-out infinite; }
+  .n-goal-reach .disc { background: #3a2a0a; box-shadow: 0 0 0 3px #ffc874, 0 0 0 7px rgba(242, 165, 65, 0.25), 0 0 26px -2px #f2a541; animation: goal 1.2s ease-in-out infinite; }
+  @keyframes goal { 50% { box-shadow: 0 0 0 3px #ffc874, 0 0 0 10px rgba(242, 165, 65, 0.15), 0 0 32px #f2a541; } }
   @keyframes reach { 50% { box-shadow: 0 0 0 3px #8be6ea, 0 0 26px -2px #4fd1d9; } }
 </style>
