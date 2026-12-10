@@ -140,7 +140,7 @@ const m: Mission[] = [
     ],
     stages: [
       {
-        kind: 'sort', app: 'relay', prompt: 'Who secures it? Customer or provider?',
+        kind: 'sort', app: 'loom', prompt: 'Who secures it? Customer or provider?',
         bins: [
           { id: 'cus', label: 'Customer', icon: 'user', tone: 'amber' },
           { id: 'prov', label: 'Provider', icon: 'cloud', tone: 'cyan' },
@@ -155,7 +155,7 @@ const m: Mission[] = [
         ],
       },
       {
-        kind: 'spot', mode: 'doc', app: 'forge', prompt: 'Review the infrastructure template before deploy.',
+        kind: 'spot', mode: 'doc', app: 'sonar', prompt: 'Review the infrastructure template before deploy.',
         doc: {
           title: 'app-stack template', meta: 'infrastructure as code',
           lines: [
@@ -177,7 +177,7 @@ const m: Mission[] = [
         ],
       },
       {
-        kind: 'quiz', app: 'forge', prompt: 'Cloud calls.',
+        kind: 'quiz', app: 'sonar', prompt: 'Cloud calls.',
         questions: [
           { text: 'Why define infrastructure as code?', options: ['Repeatable, reviewable, scannable builds', 'It is cheaper hardware', 'It removes the need for security', 'It hides the config'], answer: 0, concept: 'iac', why: 'You can scan the template before it exists.' },
           { text: 'Small independent services that each do one job are:', options: ['Microservices', 'A monolith', 'An air gap', 'A hypervisor'], answer: 0, concept: 'microservices', why: 'Smaller blast radius, more interfaces to secure.' },
@@ -294,7 +294,7 @@ const m: Mission[] = [
     brief: [{ who: 'yaw', text: 'New cooling and door controllers. The vendor says they cannot be patched.' }],
     stages: [
       {
-        kind: 'graph', mode: 'contain', app: 'relay', prompt: 'An attacker is on the guest Wi-Fi. Cut their path to the building systems.', concept: 'isolation', speed: 2400,
+        kind: 'graph', mode: 'contain', app: 'loom', prompt: 'An attacker is on the guest Wi-Fi. Cut their path to the building systems.', concept: 'isolation', speed: 2400,
         start: 'guest',
         nodes: [
           { id: 'guest', label: 'Guest Wi-Fi', icon: 'wifi', x: 10, y: 50 },
@@ -307,7 +307,7 @@ const m: Mission[] = [
         edges: [['guest', 'lan'], ['guest', 'iot'], ['lan', 'bms'], ['iot', 'bms'], ['bms', 'hvac'], ['bms', 'door']],
       },
       {
-        kind: 'quiz', app: 'relay', prompt: 'Embedded systems.',
+        kind: 'quiz', app: 'loom', prompt: 'Embedded systems.',
         questions: [
           { text: 'The cooling plant controller is a SCADA system. Best protection when it cannot be patched?', options: ['Isolate or air-gap it', 'Expose it for vendor support', 'Ignore it', 'Give it guest Wi-Fi'], answer: 0, concept: 'ics-scada', why: 'Segment and isolate what you cannot patch.' },
           { text: 'A system that must respond within strict time limits, like a door controller, runs a:', options: ['Real-time operating system', 'Hypervisor', 'Container', 'SaaS app'], answer: 0, concept: 'rtos', why: 'RTOS guarantees timing.' },

@@ -127,7 +127,7 @@ const m: Mission[] = [
     ],
     stages: [
       {
-        kind: 'slots', app: 'forge', prompt: 'Concept view: how the app builds its question to the database.',
+        kind: 'slots', app: 'sonar', prompt: 'Concept view: how the app builds its question to the database.',
         template: 'Find the user whose name is "{name}"\nAND whose password matches "{pass}".',
         slots: [
           { id: 'name', label: 'Name field', accept: ['logic'], concept: 'sqli', why: 'Input that adds its own "or always true" condition rewrites the question.' },
@@ -138,7 +138,7 @@ const m: Mission[] = [
         ],
       },
       {
-        kind: 'quiz', app: 'forge', prompt: 'Now help Adaeze fix it.',
+        kind: 'quiz', app: 'sonar', prompt: 'Now help Adaeze fix it.',
         questions: [
           { text: 'Best fix so input can never become part of the query logic?', options: ['Parameterised queries', 'Longer passwords', 'Hide the login page', 'A CAPTCHA'], answer: 0, concept: 'input-validation', why: 'Parameters keep input as data, never code.' },
           { text: 'A comment box stores text that runs as script in every reader\'s browser. What is that?', options: ['Stored cross-site scripting', 'SQL injection', 'Directory traversal', 'Replay'], answer: 0, concept: 'xss', why: 'XSS runs attacker script in other users\' browsers.' },
@@ -159,7 +159,7 @@ const m: Mission[] = [
     brief: [{ who: 'adaeze', expr: 'stern', text: 'A customer withdrew GH₵500 twice from a GH₵500 balance. Same second.' }],
     stages: [
       {
-        kind: 'order', app: 'forge', prompt: 'Replay the double spend step by step.', concept: 'race-condition',
+        kind: 'order', app: 'sonar', prompt: 'Replay the double spend step by step.', concept: 'race-condition',
         steps: [
           { id: '1', text: 'Request A checks the balance: GH₵500', icon: 'search' },
           { id: '2', text: 'Request B checks the balance: still GH₵500', icon: 'search' },
@@ -170,7 +170,7 @@ const m: Mission[] = [
         why: 'The check and the use were separate moments: time-of-check to time-of-use.',
       },
       {
-        kind: 'quiz', app: 'forge', prompt: 'Fix and prevent.',
+        kind: 'quiz', app: 'sonar', prompt: 'Fix and prevent.',
         questions: [
           { text: 'What fixes this race?', options: ['Lock the balance between check and update', 'Faster servers', 'More logging', 'A WAF rule'], answer: 0, concept: 'toctou', why: 'Make check-and-update one atomic step.' },
           { text: 'Which tool reads source code for flaws without running it?', options: ['Static analysis (SAST)', 'Dynamic analysis (DAST)', 'Fuzzing', 'Pen test'], answer: 0, concept: 'sast', why: 'SAST examines code at rest.' },

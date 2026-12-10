@@ -182,7 +182,7 @@ const m: Mission[] = [
     ],
     stages: [
       {
-        kind: 'order', app: 'relay', prompt: 'The grid fails. Put the response in time order.', concept: 'ups',
+        kind: 'order', app: 'loom', prompt: 'The grid fails. Put the response in time order.', concept: 'ups',
         steps: [
           { id: '1', text: 'UPS takes the load instantly', icon: 'bolt' },
           { id: '2', text: 'Generator starts and warms up', icon: 'power' },
@@ -191,7 +191,7 @@ const m: Mission[] = [
         ],
       },
       {
-        kind: 'sort', app: 'relay', prompt: 'Match each resilience choice.',
+        kind: 'sort', app: 'loom', prompt: 'Match each resilience choice.',
         bins: [
           { id: 'hot', label: 'Hot site', icon: 'bolt', tone: 'coral', sub: 'ready now' },
           { id: 'warm', label: 'Warm site', icon: 'clock', tone: 'amber', sub: 'hours' },
@@ -207,7 +207,7 @@ const m: Mission[] = [
         ],
       },
       {
-        kind: 'quiz', app: 'relay', prompt: 'Design choices.',
+        kind: 'quiz', app: 'loom', prompt: 'Design choices.',
         questions: [
           { text: 'Putting the backup site in Kumasi, far from Accra, is:', options: ['Geographic dispersion', 'Platform diversity', 'Clustering', 'Multi-cloud'], answer: 0, concept: 'geographic-dispersion', why: 'One regional disaster cannot take both.' },
           { text: 'Running on two cloud providers so one outage cannot stop you is:', options: ['Multi-cloud', 'SD-WAN', 'Air gap', 'Journaling'], answer: 0, concept: 'multi-cloud', why: 'Avoids a single provider failure.' },

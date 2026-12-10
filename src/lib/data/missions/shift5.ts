@@ -10,7 +10,7 @@ const m: Mission[] = [
     ],
     stages: [
       {
-        kind: 'calc', formula: 'entropy', app: 'keyring', prompt: 'Drag length and character pool. Watch the cracking time.',
+        kind: 'calc', formula: 'entropy', app: 'forge', prompt: 'Drag length and character pool. Watch the cracking time.',
         sliders: [
           { id: 'len', label: 'Password length', min: 6, max: 24, step: 1, value: 8, fmt: 'num' },
           { id: 'pool', label: 'Character pool (26 = lowercase, 94 = all)', min: 10, max: 94, step: 1, value: 26, fmt: 'num' },
@@ -18,7 +18,7 @@ const m: Mission[] = [
         question: { text: 'Which change adds the most strength?', options: ['Making it much longer', 'Swapping a letter for a symbol', 'Changing it every month', 'Capitalising the first letter'], answer: 0, concept: 'entropy', why: 'Length multiplies the search space fastest.' },
       },
       {
-        kind: 'quiz', app: 'keyring', prompt: 'The cracking rig chews the table.',
+        kind: 'quiz', app: 'forge', prompt: 'The cracking rig chews the table.',
         questions: [
           { text: 'Two users with the same password have identical hashes. What is missing?', options: ['A unique salt per user', 'Encryption', 'A longer hash', 'Tokenization'], answer: 0, concept: 'salting', why: 'Salt makes each hash unique and defeats precomputed tables.' },
           { text: 'Which makes each guess deliberately slow?', options: ['Key stretching (bcrypt, PBKDF2)', 'Salting', 'Base64 encoding', 'Compression'], answer: 0, concept: 'key-stretching', why: 'Stretching repeats the hash thousands of times.' },
@@ -39,7 +39,7 @@ const m: Mission[] = [
     brief: [{ who: 'adaeze', text: 'Every payment instruction must be secret and provably from us.' }],
     stages: [
       {
-        kind: 'order', app: 'keyring', prompt: 'Order the hybrid handshake.', concept: 'key-exchange',
+        kind: 'order', app: 'forge', prompt: 'Order the hybrid handshake.', concept: 'key-exchange',
         steps: [
           { id: '1', text: 'Client says hello and lists ciphers', icon: 'laptop' },
           { id: '2', text: 'Server sends its certificate (public key)', icon: 'cert' },
@@ -50,7 +50,7 @@ const m: Mission[] = [
         why: 'Asymmetric crypto sets up the key; symmetric crypto does the heavy lifting.',
       },
       {
-        kind: 'quiz', app: 'keyring', prompt: 'Keys and signatures.',
+        kind: 'quiz', app: 'forge', prompt: 'Keys and signatures.',
         questions: [
           { text: 'Grace signs a payment instruction. Which key does she use?', options: ['Her private key', 'Her public key', 'The bank\'s public key', 'A shared session key'], answer: 0, concept: 'digital-signature', why: 'Sign with your private key; anyone verifies with your public key.' },
           { text: 'Which property does her signature give?', options: ['Non-repudiation', 'Availability', 'Anonymity', 'Compression'], answer: 0, concept: 'non-repudiation', why: 'Only she holds the private key.' },
@@ -71,7 +71,7 @@ const m: Mission[] = [
     brief: [{ who: 'kwame', expr: 'worried', text: 'Three sites show certificate warnings. Customers screenshot them.' }],
     stages: [
       {
-        kind: 'spot', mode: 'doc', app: 'keyring', prompt: 'Flag what is broken in each chain.',
+        kind: 'spot', mode: 'doc', app: 'forge', prompt: 'Flag what is broken in each chain.',
         doc: {
           title: 'Certificate rail', meta: 'pay · api · intranet',
           lines: [
@@ -91,7 +91,7 @@ const m: Mission[] = [
         ],
       },
       {
-        kind: 'order', app: 'keyring', prompt: 'Get a new certificate for api.', concept: 'csr',
+        kind: 'order', app: 'forge', prompt: 'Get a new certificate for api.', concept: 'csr',
         steps: [
           { id: '1', text: 'Generate a key pair on the server', icon: 'keyring' },
           { id: '2', text: 'Create a CSR with the names (SAN)', icon: 'file' },
@@ -102,7 +102,7 @@ const m: Mission[] = [
         why: 'The private key never leaves the server; only the CSR goes to the CA.',
       },
       {
-        kind: 'quiz', app: 'keyring', prompt: 'Revocation.',
+        kind: 'quiz', app: 'forge', prompt: 'Revocation.',
         questions: [
           { text: 'A key is stolen. How do browsers learn the cert is revoked, in real time?', options: ['OCSP', 'CSR', 'Key escrow', 'A wildcard'], answer: 0, concept: 'ocsp', why: 'OCSP answers per-certificate status queries.' },
           { text: 'A periodically published list of revoked certificates is the:', options: ['CRL', 'CSR', 'SAN', 'HSM'], answer: 0, concept: 'crl', why: 'Certificate revocation list.' },
@@ -122,7 +122,7 @@ const m: Mission[] = [
     brief: [{ who: 'efua', text: 'Encryption is easy. Keeping keys is hard. Put each one somewhere safe.' }],
     stages: [
       {
-        kind: 'sort', app: 'keyring', prompt: 'Where does each key live?',
+        kind: 'sort', app: 'forge', prompt: 'Where does each key live?',
         bins: [
           { id: 'tpm', label: 'TPM', icon: 'laptop', tone: 'cyan', sub: 'chip in the device' },
           { id: 'hsm', label: 'HSM', icon: 'server', tone: 'amber', sub: 'dedicated hardware' },
@@ -139,7 +139,7 @@ const m: Mission[] = [
         ],
       },
       {
-        kind: 'sort', app: 'keyring', prompt: 'A thief takes each item. Which encryption would stop them reading it?',
+        kind: 'sort', app: 'forge', prompt: 'A thief takes each item. Which encryption would stop them reading it?',
         bins: [
           { id: 'fde', label: 'Full-disk', icon: 'laptop', tone: 'cyan' },
           { id: 'db', label: 'Database / record', icon: 'database', tone: 'amber' },
@@ -154,7 +154,7 @@ const m: Mission[] = [
         ],
       },
       {
-        kind: 'quiz', app: 'keyring', prompt: 'One more.',
+        kind: 'quiz', app: 'forge', prompt: 'One more.',
         questions: [{ text: 'The regulator requires that a trusted third party holds copies of keys for recovery. This is:', options: ['Key escrow', 'Key stretching', 'Key exchange', 'Tokenization'], answer: 0, concept: 'key-escrow', why: 'Escrow keeps keys in trusted custody.' }],
       },
     ],
@@ -219,14 +219,14 @@ const m: Mission[] = [
     ],
     stages: [
       {
-        kind: 'quiz', app: 'relay', prompt: 'Attacker seat.',
+        kind: 'quiz', app: 'loom', prompt: 'Attacker seat.',
         questions: [
           { text: 'You strip the request so both sides fall back to an old protocol version. What is this?', options: ['Downgrade attack', 'Replay', 'Collision', 'Brute force'], answer: 0, concept: 'downgrade', why: 'Forcing weaker negotiated security.' },
           { text: 'What position lets you do it?', options: ['On-path between client and server', 'Inside the HSM', 'On the CA', 'Nowhere: it is impossible'], answer: 0, concept: 'on-path', why: 'You must sit in the traffic path.' },
         ],
       },
       {
-        kind: 'toggles', app: 'relay', prompt: 'Defender seat: lock the server down, then rerun the attack.', target: { name: 'branch-api', icon: 'server' },
+        kind: 'toggles', app: 'loom', prompt: 'Defender seat: lock the server down, then rerun the attack.', target: { name: 'branch-api', icon: 'server' },
         toggles: [
           { id: 't13', label: 'TLS 1.3 and 1.2 only', icon: 'lock', on: false, should: true, concept: 'tls', probe: 'Version downgrade', why: 'No old versions to fall back to.' },
           { id: 'old', label: 'Allow TLS 1.0 for old tills', icon: 'warn', on: true, should: false, concept: 'downgrade', probe: 'Fallback to TLS 1.0', why: 'Old versions are the downgrade target.' },
@@ -300,7 +300,7 @@ const m: Mission[] = [
     ],
     stages: [
       {
-        kind: 'order', app: 'keyring', prompt: 'Renew before midnight.', concept: 'csr', timer: 90,
+        kind: 'order', app: 'forge', prompt: 'Renew before midnight.', concept: 'csr', timer: 90,
         steps: [
           { id: '1', text: 'Generate a new key pair', icon: 'keyring' },
           { id: '2', text: 'Submit the CSR', icon: 'file' },
@@ -326,7 +326,7 @@ const m: Mission[] = [
         ],
       },
       {
-        kind: 'quiz', app: 'keyring', prompt: 'After midnight.',
+        kind: 'quiz', app: 'forge', prompt: 'After midnight.',
         questions: [
           { text: 'How do you stop this expiry fire drill happening again?', options: ['Track expiry dates and automate renewal', 'Buy 10-year certificates', 'Use self-signed certs', 'Disable certificate checks'], answer: 0, concept: 'cert-expiry', why: 'Inventory and automate.' },
           { text: 'Branch clients accepted the forged cert. Which client setting would have refused it?', options: ['Validate the chain to a trusted root', 'Accept any certificate', 'Allow TLS 1.0', 'Turn off OCSP'], answer: 0, concept: 'root-of-trust', why: 'Unknown issuers fail chain validation.' },

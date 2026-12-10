@@ -16,12 +16,15 @@ const same = (a: Loc, b: Loc) => a.name === b.name && a.param === b.param
 class Router {
   current = $state<Loc>(typeof location === 'undefined' ? { name: 'title', param: '' } : parse())
   pending = $state<Loc | null>(null)
+  /** A hash change that arrived mid-transition (back button, typed URL); applied when the wipe ends. */
+  private queued: Loc | null = null
 
   constructor() {
     if (typeof window !== 'undefined') {
       window.addEventListener('hashchange', () => {
         const l = parse()
-        if (!same(l, this.current) && !this.pending) this.go(l.name, l.param, false)
+        if (this.pending) { this.queued = l; return }
+        if (!same(l, this.current)) this.go(l.name, l.param, false)
       })
     }
   }
@@ -32,7 +35,12 @@ class Router {
     if (push) history.pushState(null, '', `#/${name}${param ? '/' + encodeURIComponent(param) : ''}`)
   }
   commit() { if (this.pending) this.current = this.pending }
-  done() { this.pending = null }
+  done() {
+    this.pending = null
+    const q = this.queued
+    this.queued = null
+    if (q && !same(q, this.current)) this.go(q.name, q.param, false)
+  }
 }
 
 export const router = new Router()

@@ -11,7 +11,7 @@ const m: Mission[] = [
     ],
     stages: [
       {
-        kind: 'sort', app: 'relay', prompt: 'Put each system in the right zone.',
+        kind: 'sort', app: 'loom', prompt: 'Put each system in the right zone.',
         bins: [
           { id: 'dmz', label: 'Screened subnet', icon: 'globe', tone: 'amber', sub: 'public-facing' },
           { id: 'lan', label: 'Staff LAN', icon: 'user', tone: 'jade' },
@@ -30,7 +30,7 @@ const m: Mission[] = [
         ],
       },
       {
-        kind: 'graph', mode: 'contain', app: 'relay', prompt: 'Now you are the worm. Then stop it: isolate hosts to save the payments zone.', concept: 'segmentation', speed: 2600,
+        kind: 'graph', mode: 'contain', app: 'loom', prompt: 'Now you are the worm. Then stop it: isolate hosts to save the payments zone.', concept: 'segmentation', speed: 2600,
         hint: 'Cut the hosts that bridge the LAN to the payments zone, not the far edges.',
         start: 'lt1',
         nodes: [
@@ -46,7 +46,7 @@ const m: Mission[] = [
         edges: [['lt1', 'fs'], ['lt2', 'fs'], ['lt1', 'pr'], ['fs', 'app'], ['fs', 'jmp'], ['app', 'sw'], ['jmp', 'db'], ['sw', 'db']],
       },
       {
-        kind: 'quiz', app: 'relay', prompt: 'Place the appliances.',
+        kind: 'quiz', app: 'loom', prompt: 'Place the appliances.',
         questions: [
           { text: 'You want a device that can block attacks automatically. Where must it sit?', options: ['Inline, in the traffic path', 'On a tap or SPAN port', 'In the management zone only', 'Anywhere with a log feed'], answer: 0, concept: 'inline-tap', why: 'Only inline devices can block; taps only watch.' },
           { text: 'Which device detects and alerts, but does not block?', options: ['IDS', 'IPS', 'NGFW', 'WAF'], answer: 0, concept: 'ids-ips', why: 'IDS detects; IPS prevents.' },
@@ -170,14 +170,14 @@ const m: Mission[] = [
     ],
     stages: [
       {
-        kind: 'quiz', app: 'relay', prompt: 'Attacker seat: read the wire.',
+        kind: 'quiz', app: 'loom', prompt: 'Attacker seat: read the wire.',
         questions: [
           { text: 'You read Kwame\'s password straight off the wire. Which protocol was he using?', options: ['Telnet', 'SSH', 'HTTPS', 'SFTP'], answer: 0, concept: 'secure-protocols', why: 'Telnet sends everything, passwords included, in clear text.' },
           { text: 'You sit between his laptop and the switch, relaying traffic. What is this position called?', options: ['On-path', 'Pivot', 'Honeypot', 'Jump host'], answer: 0, concept: 'on-path', why: 'On-path attackers can read or change traffic in transit.' },
         ],
       },
       {
-        kind: 'slots', app: 'relay', prompt: 'Defender seat: replace each legacy service.', mono: true,
+        kind: 'slots', app: 'loom', prompt: 'Defender seat: replace each legacy service.', mono: true,
         hint: 'Most secure versions add an S or move to SSH.',
         slots: [
           { id: 'telnet', label: 'Telnet · 23', accept: ['ssh'], concept: 'secure-protocols', why: 'SSH on 22 encrypts remote shells.' },
@@ -207,7 +207,7 @@ const m: Mission[] = [
     ],
     stages: [
       {
-        kind: 'slots', app: 'relay', prompt: 'Build the staff Wi-Fi.',
+        kind: 'slots', app: 'loom', prompt: 'Build the staff Wi-Fi.',
         slots: [
           { id: 'plan', label: 'Before placing access points', accept: ['survey'], concept: 'site-survey', why: 'A site survey and heat map show where coverage is weak.' },
           { id: 'enc', label: 'Security mode', accept: ['wpa3'], concept: 'wpa3', why: 'WPA3 uses SAE and resists offline guessing.' },
@@ -220,7 +220,7 @@ const m: Mission[] = [
         ],
       },
       {
-        kind: 'spot', mode: 'doc', app: 'relay', prompt: 'Flag the evil twin in the scan.',
+        kind: 'spot', mode: 'doc', app: 'loom', prompt: 'Flag the evil twin in the scan.',
         doc: {
           title: 'Wi-Fi scan · canteen', meta: 'SSID · hardware · security · signal',
           lines: [
@@ -253,7 +253,7 @@ const m: Mission[] = [
     ],
     stages: [
       {
-        kind: 'order', app: 'relay', prompt: 'Trace Adaeze\'s request through Zero Trust.', concept: 'zero-trust',
+        kind: 'order', app: 'loom', prompt: 'Trace Adaeze\'s request through Zero Trust.', concept: 'zero-trust',
         steps: [
           { id: '1', text: 'Adaeze requests the code repository', icon: 'laptop' },
           { id: '2', text: 'The policy enforcement point intercepts it', icon: 'gatekeeper' },
@@ -264,7 +264,7 @@ const m: Mission[] = [
         why: 'Never trust, always verify: decide per request, then enforce.',
       },
       {
-        kind: 'sort', app: 'relay', prompt: 'Control plane or data plane?',
+        kind: 'sort', app: 'loom', prompt: 'Control plane or data plane?',
         bins: [
           { id: 'c', label: 'Control plane', icon: 'gear', tone: 'amber', sub: 'decides' },
           { id: 'd', label: 'Data plane', icon: 'flow', tone: 'cyan', sub: 'carries' },
@@ -279,7 +279,7 @@ const m: Mission[] = [
         ],
       },
       {
-        kind: 'quiz', app: 'relay', prompt: 'Remote access calls.',
+        kind: 'quiz', app: 'loom', prompt: 'Remote access calls.',
         questions: [
           { text: 'Security services delivered from the cloud close to each remote user is:', options: ['SASE', 'SD-WAN only', 'A jump server', 'A screened subnet'], answer: 0, concept: 'sase', why: 'Secure Access Service Edge.' },
           { text: 'Which builds a site-to-site tunnel at the network layer?', options: ['IPsec', 'TLS', 'SSH', 'HTTP'], answer: 0, concept: 'ipsec', why: 'IPsec protects IP packets; TLS VPNs work higher up.' },
