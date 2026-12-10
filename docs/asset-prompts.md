@@ -300,6 +300,10 @@ GPT Image 2.6, medium quality, 1k, 2:3, transparent background. References: the 
 | portraits/auditor-neutral.webp | `16ae23f4-6217-40a2-b9cd-b7295d6056b6` | style ref (Abena Kyei) |
 | portraits/courier-neutral.webp | `c3a13bce-80f1-430e-bcf1-4d48f9b05b02` | style ref |
 | portraits/harmattan-neutral.webp | `ecf5ece6-6f18-4608-a1e7-99febdafa65d` | style ref (hooded, faceless) |
+| portraits/yaw-happy.webp | `38d54abe-1de4-4425-a9ac-28d460c914aa` | edit of the base portrait (image reference) |
+| portraits/kwame-worried.webp | `0a54c667-ca13-49ef-bc73-79fcfad51862` | edit of the base portrait (image reference) |
+| portraits/adaeze-happy.webp | `0285cf22-768a-460a-a8e0-d28dd0bc5f02` | edit of the base portrait (image reference) |
+| portraits/ines-smug.webp | `a358c077-b30d-4875-9f3e-d247d2e97c45` | edit of the base portrait (image reference) |
 
 ### env/title.webp
 - Job: `4aebfb8c-d392-416f-8209-38d89d865588` · Nano Banana Pro, 16:9. Key art: the SikaRail tower at dusk, used on the title screen.
