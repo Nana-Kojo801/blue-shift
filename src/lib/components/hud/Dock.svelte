@@ -1,20 +1,17 @@
 <script lang="ts">
   import Icon, { type IconName } from '$lib/components/icons/Icon.svelte'
-  import { router, type Route } from '$lib/state/router.svelte'
-  import { game } from '$lib/state/game.svelte'
+  import { router, type RouteName } from '$lib/state/router.svelte'
+  import { save } from '$lib/state/save.svelte'
+  import { miniUnlocked } from '$lib/state/progress'
   import { sfx } from '$lib/audio/audio'
 
-  /** SikaDesk dock: the analyst's toolset. Locked tools unlock as Shifts progress. */
-  const APPS: { id: string; name: string; desc: string; icon: IconName; route?: Route; tone: string; badge?: () => number }[] = [
-    { id: 'lantern', name: 'Lantern', desc: 'SIEM', icon: 'lantern', route: 'siem', tone: '#F2A541', badge: () => game.alerts },
-    { id: 'gatekeeper', name: 'Gatekeeper', desc: 'Firewall', icon: 'gatekeeper', route: 'firewall', tone: '#4FD1D9' },
-    { id: 'sentry', name: 'Sentry', desc: 'Physical security', icon: 'sentry', route: 'campus', tone: '#5FD39B' },
-    { id: 'kasa', name: 'Kasa', desc: 'Team chat', icon: 'kasa', route: 'incident', tone: '#E8684A' },
-    { id: 'sonar', name: 'Sonar', desc: 'Scanner · Shift 2', icon: 'sonar', tone: '#8BE6EA' },
-    { id: 'keyring', name: 'Keyring', desc: 'IAM · Shift 3', icon: 'keyring', tone: '#FFC874' },
-    { id: 'post', name: 'Post', desc: 'Mail gateway · Shift 2', icon: 'post', tone: '#C9D6E8' },
-    { id: 'forge', name: 'Forge', desc: 'PKI · Shift 4', icon: 'forge', tone: '#E8684A' },
-    { id: 'ledger', name: 'Ledger', desc: 'GRC · Shift 6', icon: 'ledger', tone: '#D9A441' },
+  /** SikaDesk dock: the analyst's own tools for learning and review, beside the shift board. */
+  const APPS: { id: string; name: string; desc: string; icon: IconName; route?: RouteName; param?: string; tone: string; badge?: () => number; locked?: () => boolean }[] = [
+    { id: 'codex', name: 'Codex', desc: 'Every concept you have met', icon: 'ledger', route: 'codex', tone: '#F2A541' },
+    { id: 'clearance', name: 'Clearance', desc: 'Mastery by objective', icon: 'target', route: 'clearance', tone: '#5FD39B' },
+    { id: 'calls', name: 'Quick Calls', desc: 'Spaced review', icon: 'phone', route: 'clearance', param: 'calls', tone: '#4FD1D9', badge: () => save.due().length },
+    { id: 'check', name: 'Cert Check', desc: 'Practice exam', icon: 'badge', route: 'check', tone: '#E8684A', locked: () => !miniUnlocked() },
+    { id: 'profile', name: 'Profile', desc: 'Save, stats, settings', icon: 'user', route: 'profile', tone: '#C9D6E8' },
   ]
   let hover = $state(-1)
   const scale = (i: number) => (hover < 0 ? 1 : [1.32, 1.14, 1.04][Math.abs(i - hover)] ?? 1)
@@ -23,13 +20,13 @@
 <nav class="pointer-events-auto absolute bottom-5 left-1/2 z-30 -translate-x-1/2" onmouseleave={() => (hover = -1)}>
   <div class="chamfer glass glass-blur flex items-end gap-1.5 px-3 pb-2.5 pt-2.5">
     {#each APPS as app, i (app.id)}
-      {@const locked = !app.route}
+      {@const locked = app.locked?.() ?? false}
       {#if i === 4}<div class="mx-1 h-10 w-px self-center bg-white/10"></div>{/if}
       <button
         class="group relative grid h-12 w-12 origin-bottom place-items-center rounded-md transition-transform duration-200 ease-out-expo"
         style="transform:scale({scale(i)}) translateY({hover === i ? -4 : 0}px)"
         onmouseenter={() => { hover = i; sfx('hover') }}
-        onclick={() => { if (app.route) { sfx('click'); router.go(app.route) } else sfx('deny') }}
+        onclick={() => { if (app.route && !locked) { sfx('click'); router.go(app.route, app.param ?? '') } else sfx('deny') }}
         aria-label="{app.name}: {app.desc}"
       >
         <span class="absolute inset-0 rounded-md bg-gradient-to-b from-ink-600/80 to-ink-800/90 ring-1 ring-white/[.06] shadow-lift"></span>
@@ -53,7 +50,7 @@
             <span class="hud-label block !text-[10px]">{app.desc}</span>
           </span>
         </span>
-        {#if router.current === app.route}<span class="absolute -bottom-2 h-1 w-1 rounded-full bg-amber-400 shadow-[0_0_6px_#F2A541]"></span>{/if}
+        {#if router.current.name === app.route && router.current.param === (app.param ?? '')}<span class="absolute -bottom-2 h-1 w-1 rounded-full bg-amber-400 shadow-[0_0_6px_#F2A541]"></span>{/if}
       </button>
     {/each}
   </div>

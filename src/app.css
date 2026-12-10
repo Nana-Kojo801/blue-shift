@@ -109,7 +109,25 @@
   }
   .btn-plate:hover { filter: brightness(1.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(120,60,0,.35), 0 0 26px -2px rgba(242,165,65,.75); }
   .btn-plate:active { transform: translateY(1px) scale(.985); box-shadow: inset 0 2px 4px rgba(120,60,0,.45); }
+  .btn-ghost {
+    @apply relative inline-flex items-center justify-center gap-2 font-cond font-semibold uppercase tracking-hud text-xs px-4 h-9 text-mist-100 chamfer-sm bg-ink-700/80 ring-1 ring-white/10;
+    transition: transform .12s var(--ease-out), background .2s, color .2s;
+  }
+  .btn-ghost:hover { @apply bg-ink-600 text-amber-300; }
+  .btn-ghost:active { transform: translateY(1px) scale(.985); }
+  .btn-plate:disabled, .btn-ghost:disabled { opacity: .45; filter: grayscale(.6); pointer-events: none; }
+  /* A draggable or clickable card used by most stage kinds. */
+  .tile {
+    @apply chamfer-sm relative flex items-center gap-2.5 bg-ink-800/90 px-3 py-2.5 text-left text-[14px] leading-snug text-mist-50 ring-1 ring-white/[.08] select-none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 8px 18px -12px rgba(0,0,0,.8);
+    transition: transform .18s var(--ease-out), background .18s, box-shadow .18s;
+  }
+  .tile:hover { @apply bg-ink-700/95; transform: translateY(-1px); }
+  .tile.is-ok { @apply ring-jade-400/60 bg-jade-500/10; }
+  .tile.is-bad { @apply ring-coral-500/70 bg-coral-500/10; }
+  .tile.is-picked { @apply ring-amber-400/70 bg-amber-400/10; box-shadow: 0 0 18px -6px rgba(242,165,65,.6); }
 }
+
 
 @layer utilities {
   .no-scrollbar { scrollbar-width: none; }

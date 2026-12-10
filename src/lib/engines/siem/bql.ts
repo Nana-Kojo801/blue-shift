@@ -53,6 +53,7 @@ function getField(e: LogEvent, f: string): FieldValue | undefined {
   if (f === 'sourcetype') return e.sourcetype
   if (f === 'host') return e.host
   if (f === '_raw') return e.raw
+  if (f === '_time') return e._time
   return e.fields[f]
 }
 

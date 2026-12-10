@@ -7,29 +7,30 @@
   import Dust from '$lib/components/chrome/Dust.svelte'
   import { envUrl } from '$lib/data/assets'
   import { KINDS, ASPECT, LAMPS, BREACH, DC_DOOR, along, sees, simulate, isLit, type Item, type Kind, type Category } from '$lib/engines/campus'
-  import { game } from '$lib/state/game.svelte'
   import { settings } from '$lib/state/settings.svelte'
-  import { sfx, music } from '$lib/audio/audio'
+  import { sfx } from '$lib/audio/audio'
+  import StageFoot from '../StageFoot.svelte'
+  import type { CampusStage, StageResult } from '../types'
 
   /**
    * Sentry: the campus at night, top-down. Place controls within budget, then run the night
    * test: an intruder walks from the damaged north wall to the data centre. Cameras only see
    * lit ground unless they are infrared; sensors and guards see nearby; badge readers stop entry.
    */
-  const BUDGET = 40000
+  let { stage, onfinish }: { stage: CampusStage; onfinish: (r: StageResult) => void } = $props()
+  const BUDGET = stage.budget
   const ICON: Record<Kind, IconName> = { camera: 'camera', ircamera: 'eye', light: 'bulb', bollard: 'bollard', fence: 'fence', badge: 'badge', vestibule: 'vestibule', sensor: 'sensor', guard: 'guard', sign: 'warn' }
   const CAT_TONE: Record<Category, string> = { deterrent: '#F2A541', preventive: '#4FD1D9', detective: '#5FD39B', compensating: '#E8684A' }
-  const GROUPS: { cat: Category; kinds: Kind[] }[] = [
+  const ok = (k: Kind) => !stage.allow || stage.allow.includes(k)
+  const GROUPS: { cat: Category; kinds: Kind[] }[] = ([
     { cat: 'preventive', kinds: ['fence', 'badge', 'vestibule', 'bollard'] },
     { cat: 'detective', kinds: ['camera', 'ircamera', 'sensor'] },
     { cat: 'deterrent', kinds: ['light', 'guard', 'sign'] },
-  ]
+  ] as { cat: Category; kinds: Kind[] }[]).map((g) => ({ ...g, kinds: g.kinds.filter(ok) })).filter((g) => g.kinds.length)
 
-  let items = $state<Item[]>([
-    { id: 'i1', kind: 'camera', x: 0.735, y: 0.47, angle: -2.35 },
-    { id: 'i2', kind: 'bollard', x: 0.585, y: 0.9 },
-    { id: 'i3', kind: 'light', x: 0.6, y: 0.205 },
-  ])
+  let items = $state<Item[]>((stage.preset ?? []).map((i) => ({ ...i })))
+  let runs = $state(0)
+  let res = $state<StageResult | null>(null)
   let seq = 10
   let placing = $state<Kind | null>(null)
   let ghost = $state<{ x: number; y: number } | null>(null)
@@ -60,7 +61,6 @@
   // ---------- canvas: light pools, camera cones, path, intruder ----------
   let canvas: HTMLCanvasElement
   onMount(() => {
-    music('map')
     const ctx = canvas.getContext('2d')!
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
@@ -145,8 +145,7 @@
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
-    const tm = setTimeout(() => game.say({ from: 'yaw', text: 'The north wall is still broken. Anyone could walk straight to the data centre.' }, 11000), 1400)
-    return () => { cancelAnimationFrame(raf); clearTimeout(tm) }
+    return () => cancelAnimationFrame(raf)
   })
 
   // ---------- interactions ----------
@@ -157,35 +156,37 @@
     const p = norm(e)
     const angle = placing === 'camera' || placing === 'ircamera' ? Math.atan2(BREACH.y - p.y, (BREACH.x - p.x) * ASPECT) : undefined
     items = [...items, { id: `i${++seq}`, kind: placing, ...p, angle }]
-    sfx('place'); outcome = null
+    sfx('place'); outcome = null; res = null
     if (!(placing === 'camera' || placing === 'light' || placing === 'sensor')) placing = null
   }
   function rotate(e: WheelEvent, id: string) {
     e.preventDefault()
     items = items.map((i) => (i.id === id && i.angle !== undefined ? { ...i, angle: i.angle + Math.sign(e.deltaY) * 0.18 } : i))
   }
-  function remove(id: string) { items = items.filter((i) => i.id !== id); selected = null; sfx('close'); outcome = null }
+  function remove(id: string) { items = items.filter((i) => i.id !== id); selected = null; sfx('close'); outcome = null; res = null }
   function runTest() {
-    outcome = simulate(items); t = 0; running = true; spottedBy = null
+    outcome = simulate(items); t = 0; running = true; spottedBy = null; runs++
     sfx('alert')
   }
   function finish() {
     const o = outcome!
-    if (o.detectedAt !== null) { spottedBy = o.by?.id ?? null; sfx('alarm'); game.trust += 2; game.say({ from: 'yaw', text: `Caught on ${KINDS[o.by!.kind].name.toLowerCase()}. Guards are on the way.` }, 7000) }
-    else if (o.stoppedAtDoor) { sfx('deny'); game.say({ from: 'yaw', text: 'Door held, but nobody saw them coming.' }, 7000) }
-    else { sfx('fail'); game.say({ from: 'efua', expr: 'worried', text: 'They walked right into the data centre. Try again.' }, 7000) }
+    let score = 0
+    if (o.detectedAt !== null) { spottedBy = o.by?.id ?? null; sfx('alarm'); score = Math.max(0.65, 1 - o.detectedAt * 0.5) + (o.stoppedAtDoor ? 0.15 : 0) }
+    else if (o.stoppedAtDoor) { sfx('deny'); score = stage.win === 'detect-or-stop' ? 0.7 : 0.35 }
+    else sfx('fail')
+    // Iterating is encouraged, but each extra night test costs a little.
+    score = Math.max(0, Math.min(1, score) - Math.max(0, runs - 1) * 0.08)
+    const cats = new Set(items.map((i) => KINDS[i.kind].cat))
+    res = { score, evidence: [{ concept: stage.concept, ok: score >= 0.6 }, { concept: 'control-categories', ok: cats.size >= 2 }], notes: [] }
   }
   const pct = (n: number) => `${Math.round(n * 100)}%`
   const cedi = (n: number) => `₵${(n / 1000).toFixed(n % 1000 ? 1 : 0)}k`
 </script>
 
-<div class="absolute inset-0 bg-ink-950">
-  <div class="pointer-events-none absolute inset-0 opacity-60" style="background:radial-gradient(ellipse at 40% 50%, #0F4A55 0%, transparent 60%)"></div>
-</div>
-
-<div class="absolute inset-x-5 bottom-5 top-[76px] z-10 flex gap-4">
+<div class="flex h-full flex-col">
+<div class="relative flex min-h-0 flex-1 gap-0 bg-ink-950/60">
   <!-- ============ map ============ -->
-  <div bind:this={host} class="relative grid min-w-0 flex-1 place-items-center">
+  <div bind:this={host} class="relative m-3 grid min-w-0 flex-1 place-items-center">
     <div class="chamfer relative overflow-hidden shadow-glass" style="width:{box.w}px;height:{box.h}px">
       <img src={envUrl('campus')} alt="SikaRail campus, top-down at night" class="absolute inset-0 h-full w-full" draggable="false" />
       <!-- night grade -->
@@ -244,11 +245,7 @@
   </div>
 
   <!-- ============ toolbox ============ -->
-  <aside class="chamfer glass glass-blur glass-noise flex w-[330px] shrink-0 flex-col overflow-hidden">
-    <header class="metal flex h-10 items-center gap-2.5 px-3">
-      <span class="grid h-6 w-6 place-items-center rounded-sm bg-ink-950/60 text-jade-400 ring-1 ring-white/5"><Icon name="sentry" size={15} accent="currentColor" /></span>
-      <h2 class="font-display text-[13px] text-mist-50">Sentry</h2><span class="hud-label">Physical security</span>
-    </header>
+  <aside class="flex w-[310px] shrink-0 flex-col overflow-hidden border-l border-white/5 bg-ink-900/70">
     <!-- budget -->
     <div class="border-b border-white/5 p-3">
       <div class="flex items-baseline justify-between"><span class="hud-label">Budget</span><span class="font-mono text-[13px] num {left < 3000 ? 'text-coral-400' : 'text-mist-50'}">{cedi(left)} <span class="text-mist-400">/ {cedi(BUDGET)}</span></span></div>
@@ -282,7 +279,7 @@
         </div>
       </div>
       <div class="rounded-sm bg-ink-950/50 p-2.5 ring-1 ring-white/5">
-        <div class="hud-label mb-1.5 flex items-center gap-1.5"><Icon name="shield" size={12} />Objective 1.1 · 1.2</div>
+        <div class="hud-label mb-1.5 flex items-center gap-1.5"><Icon name="shield" size={12} />Control types</div>
         <div class="space-y-1 text-[11.5px] leading-snug text-mist-300">
           <div><span style="color:{CAT_TONE.deterrent}">Deterrent</span> discourages.</div>
           <div><span style="color:{CAT_TONE.preventive}">Preventive</span> stops.</div>
@@ -306,9 +303,13 @@
           {outcome.detectedAt !== null ? `Spotted at ${pct(outcome.detectedAt)} of the route` : outcome.stoppedAtDoor ? 'Entry blocked, never seen' : 'Intruder reached the data centre'}
         </div>
       {/if}
-      <button class="btn-plate w-full" onclick={runTest} disabled={running}><Icon name={running ? 'pause' : 'play'} size={13} />{running ? 'Night test running…' : 'Run night test'}</button>
+      <button class="btn-plate w-full" onclick={runTest} disabled={running}><Icon name={running ? 'pause' : 'play'} size={13} />{running ? 'Night test running…' : runs ? 'Run again' : 'Run night test'}</button>
     </div>
   </aside>
+</div>
+  <StageFoot ready={false} checked={!!res && !running} score={res?.score ?? 0} oncontinue={() => res && onfinish(res)} label="Run the night test">
+    {#snippet status()}<span class="hud-label">Place controls, then run the night test{runs > 1 ? ` · ${runs} runs` : ''}</span>{/snippet}
+  </StageFoot>
 </div>
 
 <svelte:window onkeydown={(e) => { if (e.key === 'Escape') placing = null }} />

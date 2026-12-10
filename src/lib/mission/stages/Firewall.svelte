@@ -1,37 +1,35 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { flip } from 'svelte/animate'
-  import Stage from '$lib/components/scene/Stage.svelte'
-  import AppWindow from '$lib/components/ui/AppWindow.svelte'
+  import { fly } from 'svelte/transition'
   import Chip from '$lib/components/ui/Chip.svelte'
   import Icon, { type IconName } from '$lib/components/icons/Icon.svelte'
-  import { envUrl } from '$lib/data/assets'
+  import StageFoot from '../StageFoot.svelte'
+  import type { FirewallStage, StageResult } from '../types'
   import { evaluate, conflicts, portLabel, toIptables, type Rule, type Packet } from '$lib/engines/firewall'
   import { game } from '$lib/state/game.svelte'
   import { settings } from '$lib/state/settings.svelte'
-  import { sfx, music } from '$lib/audio/audio'
+  import { sfx } from '$lib/audio/audio'
 
   /**
    * Gatekeeper: live packet flow through the perimeter firewall. Every packet is decided by
-   * the real rule engine (first match wins, implicit deny). A vendor "temporary" RDP rule sits
-   * above the management deny, so internet scans reach the jump hosts until the player fixes it.
+   * the real rule engine (first match wins, implicit deny). The test board on the right shows
+   * which required flows currently pass or fail; fix the table until they all go green.
    */
-  let rules = $state<Rule[]>([
-    { id: 'r1', action: 'allow', proto: 'tcp', src: 'WAN', dst: 'DMZ', dport: 443, comment: 'Public payments site' },
-    { id: 'r2', action: 'allow', proto: 'tcp', src: 'WAN', dst: 'DMZ', dport: 25, comment: 'Inbound mail relay' },
-    { id: 'r3', action: 'allow', proto: 'tcp', src: 'any', dst: 'MGMT', dport: 3389, comment: 'TEMP vendor access, F. Quaye MSP', log: false },
-    { id: 'r4', action: 'deny', proto: 'tcp', src: 'WAN', dst: 'MGMT', dport: 'any', comment: 'No admin from internet', log: true },
-    { id: 'r5', action: 'allow', proto: 'tcp', src: 'LAN', dst: 'WAN', dport: 443, comment: 'Staff web' },
-    { id: 'r6', action: 'allow', proto: 'udp', src: 'LAN', dst: 'WAN', dport: 53, comment: 'DNS to resolver' },
-  ])
-  let hits = $state<Record<string, number>>({ r1: 18210, r2: 2290, r3: 41, r4: 655, r5: 30442, r6: 51007, implicit: 3108 })
+  let { stage, onfinish }: { stage: FirewallStage; onfinish: (r: StageResult) => void } = $props()
+  let rules = $state<Rule[]>(stage.rules.map((r) => ({ ...r })))
+  let palette = $state<Rule[]>((stage.palette ?? []).map((r) => ({ ...r })))
+  let showPalette = $state(false)
+  let checked = $state(false)
+  let res = $state<StageResult | null>(null)
+  let hits = $state<Record<string, number>>({ implicit: 0 })
   let flash = $state<Record<string, number>>({})
-  let selected = $state('r3')
-  let exposed = $state(41)
+  let selected = $state(stage.rules[0]?.id ?? '')
+  let exposed = $state(0)
   let stats = $state({ allowed: 0, denied: 0 })
-  let fixed = $state(false)
   type Decision = { id: number; t: string; action: 'allow' | 'deny'; p: Packet; rule: string; evil: boolean }
   let log = $state<Decision[]>([])
+  void log
   let logSeq = 0
   const clashes = $derived(conflicts(rules))
   const clashFor = (id: string) => clashes.find((c) => c.later === id || c.earlier === id)
@@ -47,20 +45,11 @@
     LAN: { x: 0.83, y: 0.5, label: 'Staff LAN', sub: '10.10.0.0/16', icon: 'user', tone: '#5FD39B' },
     MGMT: { x: 0.83, y: 0.83, label: 'Management', sub: '10.99.0.0/24', icon: 'lock', tone: '#E8684A' },
   }
-  const IPS: Record<string, string> = { DMZ: '198.51.100.10', LAN: '10.10.31.44', MGMT: '10.99.0.5', WAN: '93.184.216.34' }
+  const IPS: Record<string, string> = { DMZ: '198.51.100.10', LAN: '10.10.31.44', MGMT: '10.99.0.5', WAN: '203.0.113.50' }
   const PORT_TONE: Record<number, string> = { 443: '#4FD1D9', 25: '#FFC874', 53: '#5FD39B', 3389: '#FF3B4E', 22: '#F28A6F', 445: '#F28A6F', 23: '#F28A6F' }
 
   type Flow = { p: Packet; evil: boolean; w: number }
-  const FLOWS: Flow[] = [
-    { p: { proto: 'tcp', srcZone: 'WAN', srcIp: '192.0.2.10', dstZone: 'DMZ', dstIp: IPS.DMZ, dport: 443 }, evil: false, w: 30 },
-    { p: { proto: 'tcp', srcZone: 'WAN', srcIp: '192.0.2.88', dstZone: 'DMZ', dstIp: IPS.DMZ, dport: 25 }, evil: false, w: 6 },
-    { p: { proto: 'tcp', srcZone: 'LAN', srcIp: IPS.LAN, dstZone: 'WAN', dstIp: IPS.WAN, dport: 443 }, evil: false, w: 26 },
-    { p: { proto: 'udp', srcZone: 'LAN', srcIp: IPS.LAN, dstZone: 'WAN', dstIp: '192.0.2.53', dport: 53 }, evil: false, w: 18 },
-    { p: { proto: 'tcp', srcZone: 'WAN', srcIp: '203.0.113.77', dstZone: 'MGMT', dstIp: IPS.MGMT, dport: 3389 }, evil: true, w: 9 },
-    { p: { proto: 'tcp', srcZone: 'WAN', srcIp: '203.0.113.12', dstZone: 'MGMT', dstIp: IPS.MGMT, dport: 22 }, evil: true, w: 5 },
-    { p: { proto: 'tcp', srcZone: 'WAN', srcIp: '203.0.113.40', dstZone: 'LAN', dstIp: IPS.LAN, dport: 445 }, evil: true, w: 6 },
-    { p: { proto: 'tcp', srcZone: 'WAN', srcIp: '203.0.113.40', dstZone: 'DMZ', dstIp: IPS.DMZ, dport: 23 }, evil: true, w: 4 },
-  ]
+  const FLOWS: Flow[] = stage.flows.map((f) => ({ p: f.p, evil: !!f.evil, w: f.w }))
   const TOTAL_W = FLOWS.reduce((s, f) => s + f.w, 0)
   const pickFlow = () => { let r = Math.random() * TOTAL_W; for (const f of FLOWS) { if ((r -= f.w) < 0) return f } return FLOWS[0] }
 
@@ -74,7 +63,6 @@
   }
 
   onMount(() => {
-    music('investigate')
     const ctx = canvas.getContext('2d')!
     const dpr = Math.min(devicePixelRatio || 1, 1.5)
     let w = 0, h = 0, raf = 0, last = performance.now(), acc = 0
@@ -139,7 +127,7 @@
           if (d.verdict === 'deny') d.fade -= dt * 3.2
           else if (d.t >= 1) {
             d.fade = 0
-            if (d.flow.evil && d.b === 'MGMT') { exposed++; breach = performance.now(); const [mx, my] = pos('MGMT'); sparks.push({ x: mx, y: my, t: 0, color: '#FF3B4E' }) }
+            if (d.flow.evil) { exposed++; breach = performance.now(); const [mx, my] = pos(d.b); sparks.push({ x: mx, y: my, t: 0, color: '#FF3B4E' }) }
           }
         }
         // draw trail + head
@@ -171,23 +159,34 @@
     const vis = () => { if (document.hidden) cancelAnimationFrame(raf); else { last = performance.now(); raf = requestAnimationFrame(frame) } }
     document.addEventListener('visibilitychange', vis)
 
-    const t = setTimeout(() => game.say({ from: 'ines', text: 'Your RDP port answers from the internet. Rule order is letting me in.' }, 12000), 1600)
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); clearTimeout(t); document.removeEventListener('visibilitychange', vis) }
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', vis) }
   })
 
   let pulse = $state(0)
+  const tests = $derived(stage.flows.map((f) => ({ ...f, got: evaluate(rules, f.p).action })))
+  const passing = $derived(tests.filter((t) => t.got === t.want).length)
+  const fixed = $derived(passing === tests.length)
   const mgmtHot = $derived(pulse - breach < 900 && !fixed)
   onMount(() => { const iv = setInterval(() => (pulse = performance.now()), 300); return () => clearInterval(iv) })
   const recently = (id: string) => (pulse || 0) - (flash[id] ?? -1e9) < 350
-
+  let wasFixed = false
   function checkFixed() {
-    const v = evaluate(rules, FLOWS[4].p)
-    if (v.action === 'deny' && !fixed) {
-      fixed = true
-      sfx('success')
-      game.threat = Math.max(1, game.threat - 1); game.trust += 5; game.xp += 200
-      game.say({ from: 'efua', expr: 'neutral', text: 'RDP is closed to the internet. First match wins, so order matters.' })
-    }
+    if (fixed && !wasFixed) sfx('success')
+    wasFixed = fixed
+  }
+  function add(r: Rule) {
+    rules = [r, ...rules]
+    palette = palette.filter((p) => p.id !== r.id)
+    selected = r.id
+    showPalette = false
+    sfx('place')
+    checkFixed()
+  }
+  function commit() {
+    const score = passing / tests.length
+    res = { score, evidence: [{ concept: stage.concept, ok: score >= 0.85 }, ...(clashes.length ? [{ concept: 'rule-order', ok: false }] : [])], notes: [] }
+    checked = true
+    sfx(score >= 0.85 ? 'success' : 'notify')
   }
   // ---------- drag reorder ----------
   let dragId = $state<string | null>(null)
@@ -209,19 +208,8 @@
   }
 </script>
 
-<Stage src={envUrl('noc')} imgClass="brightness-[.5]" depth={8}>
-  {#snippet overlay()}<div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(6,10,20,.8))]"></div>{/snippet}
-</Stage>
-
-<div class="absolute inset-x-5 bottom-5 top-[76px] z-10 flex">
-  <AppWindow title="Gatekeeper" subtitle="Perimeter firewall · fw-edge01" icon="gatekeeper" accent="cyan" class="flex-1">
-    {#snippet status()}
-      <span class="flex items-center gap-3 font-mono text-[11px] text-mist-300">
-        <span><span class="text-jade-400">▲</span> <span class="num text-mist-100">{stats.allowed}</span> allowed</span>
-        <span><span class="text-coral-400">▼</span> <span class="num text-mist-100">{stats.denied}</span> denied</span>
-      </span>
-    {/snippet}
-    <div class="grid h-full grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-px bg-ink-950/60">
+<div class="flex h-full flex-col">
+    <div class="grid min-h-0 flex-1 grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-px bg-ink-950/60">
       <!-- ============ live topology ============ -->
       <section class="relative flex min-h-0 flex-col bg-ink-900/50">
         <div class="flex items-center gap-2 border-b border-white/5 px-4 py-2.5">
@@ -257,7 +245,7 @@
               <div class="mt-1.5 font-display text-[11px] text-mist-50">{n.label}</div>
               <div class="font-mono text-[10px] text-mist-400">{n.sub}</div>
               {#if z === 'MGMT'}
-                <div class="mt-1">{#if fixed}<Chip tone="jade" class="!h-5 !text-[10px]">Sealed</Chip>{:else}<Chip tone="alarm" pulse class="!h-5 !text-[10px]">RDP exposed · {exposed}</Chip>{/if}</div>
+                <div class="mt-1">{#if fixed}<Chip tone="jade" class="!h-5 !text-[10px]">Sealed</Chip>{:else if exposed}<Chip tone="alarm" pulse class="!h-5 !text-[10px]">Hits · {exposed}</Chip>{/if}</div>
               {/if}
             </div>
           {/each}
@@ -271,9 +259,19 @@
           <span class="font-mono text-[10px] text-mist-400">first match wins</span>
           <div class="ml-auto flex items-center gap-2">
             {#if clashes.length}<Chip tone="amber"><Icon name="warn" size={11} />{clashes.length} conflict</Chip>{:else}<Chip tone="jade"><Icon name="check" size={11} />Clean</Chip>{/if}
-            <button class="flex h-7 items-center gap-1.5 rounded-sm bg-ink-700/70 px-2.5 text-[11px] text-mist-200 ring-1 ring-white/10 hover:text-amber-300"><Icon name="plus" size={12} />Rule</button>
+            {#if palette.length}<button class="flex h-7 items-center gap-1.5 rounded-sm bg-ink-700/70 px-2.5 text-[11px] text-mist-200 ring-1 ring-white/10 hover:text-amber-300" onclick={() => (showPalette = !showPalette)}><Icon name="plus" size={12} />Rule</button>{/if}
           </div>
         </div>
+        {#if showPalette}
+          <div class="grid gap-1 border-b border-white/5 bg-ink-950/70 p-2" in:fly={{ y: -6, duration: settings.calm ? 0 : 200 }}>
+            {#each palette as p (p.id)}
+              <button class="tile !py-1.5 font-mono !text-[12px]" onclick={() => add(p)}>
+                <span class="font-cond font-bold uppercase {p.action === 'allow' ? 'text-jade-300' : 'text-coral-400'}">{p.action}</span>
+                {p.proto} {p.src} → {p.dst}:{portLabel(p.dport)} <span class="ml-auto truncate font-sans text-mist-400">{p.comment}</span>
+              </button>
+            {/each}
+          </div>
+        {/if}
         <div class="grid grid-cols-[22px_26px_66px_44px_minmax(0,1fr)_minmax(0,1fr)_86px_62px_34px] items-center gap-2 border-b border-white/5 bg-ink-800/60 px-3 py-1.5 font-cond text-[10.5px] font-semibold uppercase tracking-hud text-mist-400">
           <span></span><span>#</span><span>Action</span><span>Proto</span><span>Source</span><span>Destination</span><span>Port</span><span class="text-right">Hits</span><span></span>
         </div>
@@ -326,16 +324,15 @@
             <span></span>
           </div>
         </div>
-        <!-- live decision log -->
+        <!-- required flows: live test board -->
         <div class="border-t border-white/5 px-3 pb-2 pt-2.5">
-          <div class="hud-label mb-1 flex items-center gap-2">Decisions <span class="h-px flex-1 bg-white/5"></span><span class="font-mono normal-case tracking-normal">live</span></div>
-          <div class="h-[150px] overflow-hidden">
-            {#each log as d (d.id)}
-              <div class="dec grid grid-cols-[64px_52px_1fr_auto] items-center gap-2 py-[2px] font-mono text-[11px] {d.evil && d.action === 'allow' ? 'text-alarm-400' : ''}">
-                <span class="text-mist-400 num">{d.t}</span>
-                <span class="font-bold uppercase {d.action === 'allow' ? (d.evil ? 'text-alarm-400' : 'text-jade-400') : 'text-coral-400'}">{d.action === 'allow' ? 'pass' : 'drop'}</span>
-                <span class="truncate {d.evil ? '' : 'text-mist-200'}">{d.p.proto} {d.p.srcIp} → {d.p.dstZone}:{d.p.dport}</span>
-                <span class="text-mist-400">{d.rule}</span>
+          <div class="hud-label mb-1 flex items-center gap-2">Required flows <span class="h-px flex-1 bg-white/5"></span><span class="font-mono normal-case tracking-normal">{passing}/{tests.length}</span></div>
+          <div class="no-scrollbar max-h-[150px] overflow-y-auto">
+            {#each tests as t}
+              <div class="grid grid-cols-[16px_1fr_auto] items-center gap-2 py-[3px] text-[12px]">
+                <Icon name={t.got === t.want ? 'check' : 'close'} size={13} class={t.got === t.want ? 'text-jade-400' : 'text-alarm-400'} />
+                <span class="truncate {t.got === t.want ? 'text-mist-200' : 'text-mist-50'}">{t.label}</span>
+                <span class="font-mono text-[10.5px] uppercase {t.want === 'allow' ? 'text-jade-300' : 'text-coral-400'}">must {t.want === 'allow' ? 'pass' : 'drop'}</span>
               </div>
             {/each}
           </div>
@@ -345,20 +342,21 @@
           <div class="border-t border-white/5 bg-ink-950/70 p-3">
             <div class="hud-label mb-1.5 flex items-center gap-2"><Icon name="flow" size={12} />Rule {idx(sel.id)} as iptables</div>
             <code class="block overflow-hidden text-ellipsis whitespace-nowrap rounded-sm bg-black/40 px-3 py-2 font-mono text-[12px] ring-1 ring-white/5">
-              <span class="text-mist-400">$</span> <span class="text-cyan-300">iptables</span> <span class="text-mist-100">{toIptables(sel, { WAN: 'eth0', DMZ: 'eth1', LAN: 'eth2', MGMT: 'eth3' })}</span>
+              <span class="text-mist-400">$</span> <span class="text-cyan-300">iptables</span> <span class="text-mist-100">{toIptables(sel, { WAN: 'eth0', DMZ: 'eth1', LAN: 'eth2', MGMT: 'eth3', GUEST: 'eth4' })}</span>
             </code>
             <div class="mt-2 flex items-center gap-2 text-[11.5px] text-mist-300">
               <Icon name="bulb" size={13} class="text-amber-400" />
-              {#if fixed}Internet RDP now hits the deny. Logged and dropped.{:else}Internet RDP is reaching Management. Which rule matches first?{/if}
+              {#if fixed}Every required flow behaves. First match wins, so order matters.{:else}Click a red test, then ask: which rule matches it first?{/if}
             </div>
           </div>
         {/if}
       </section>
     </div>
-  </AppWindow>
+  <StageFoot {checked} score={res?.score ?? 0} oncheck={commit} oncontinue={() => res && onfinish(res)} label="Commit rules">
+    {#snippet status()}<span class="hud-label"><span class="text-jade-400">▲</span> {stats.allowed} allowed · <span class="text-coral-400">▼</span> {stats.denied} denied · {passing}/{tests.length} tests pass</span>{/snippet}
+  </StageFoot>
 </div>
 
 <style>
-  .dec { animation: decIn 0.5s cubic-bezier(.16, 1, .3, 1); }
   @keyframes decIn { from { opacity: 0; transform: translateY(-6px); background: rgba(242, 165, 65, 0.12); } to { opacity: 1; transform: none; } }
 </style>

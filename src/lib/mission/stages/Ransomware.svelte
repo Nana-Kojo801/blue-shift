@@ -8,15 +8,18 @@
   import Icon from '$lib/components/icons/Icon.svelte'
   import Dust from '$lib/components/chrome/Dust.svelte'
   import { envUrl, portrait, type CastId, type Expression } from '$lib/data/assets'
-  import { game } from '$lib/state/game.svelte'
   import { settings } from '$lib/state/settings.svelte'
   import { sfx, music, duckMusic } from '$lib/audio/audio'
+  import type { CustomStage, StageResult } from '../types'
   import { seeded } from '$lib/utils'
 
   /**
    * Incident scene: ransomware is encrypting the finance file server. Two coworkers, one
    * decision. Lines stay at 1–2 sentences; the room, the counter and faces carry the rest.
    */
+  let { stage, onfinish }: { stage: CustomStage; onfinish: (r: StageResult) => void } = $props()
+  void stage
+  let waited = 0
   type Beat = { who: CastId; expr: Expression; text: string; choices?: Choice[]; next?: number; effect?: () => void }
   const CHOICES: Choice[] = [
     { id: 'isolate', label: 'Isolate the segment', icon: 'block', hint: 'Contain · keep evidence', tone: 'cyan' },
@@ -33,7 +36,7 @@
     { who: 'efua', expr: 'worried', text: 'It stopped, but the RAM is gone. The key might have been in there.', next: 5, effect: () => contain(false) },
     { who: 'kwame', expr: 'neutral', text: 'So we restore from backup and hope they\'re clean.', next: -1 },
     // 6: call
-    { who: 'kwame', expr: 'panic', text: 'Another four thousand files while we waited!', next: 1, effect: () => (files += 4000) },
+    { who: 'kwame', expr: 'panic', text: 'Another four thousand files while we waited!', next: 1, effect: () => { files += 4000; waited++ } },
   ]
   let beat = $state(0)
   const cur = $derived(BEATS[beat])
@@ -57,9 +60,6 @@
   function contain(keepEvidence: boolean) {
     contained = true; evidence = keepEvidence
     sfx(keepEvidence ? 'success' : 'buzz')
-    game.threat = keepEvidence ? 2 : 3
-    game.trust += keepEvidence ? 6 : -2
-    game.xp += keepEvidence ? 250 : 80
     music('investigate')
   }
   function choose(id: string) {
@@ -67,7 +67,13 @@
     BEATS[beat].effect?.()
   }
   function next() {
-    if (cur.next === -1) { finished = true; sfx('open'); return }
+    if (cur.next === -1) {
+      finished = true
+      sfx('open')
+      const score = Math.max(0, (evidence ? 1 : 0.5) - waited * 0.25)
+      setTimeout(() => onfinish({ score, evidence: [{ concept: 'containment', ok: true }, { concept: 'order-of-volatility', ok: evidence }, { concept: 'ir-process', ok: waited === 0 }], notes: [] }), settings.calm ? 200 : 1600)
+      return
+    }
     if (cur.next !== undefined) { beat = cur.next; BEATS[beat].effect?.() }
   }
 
@@ -79,7 +85,7 @@
   })
 
   onMount(() => {
-    music('incident'); sfx('alarm'); duckMusic(false)
+    sfx('alarm'); duckMusic(false)
     const iv = setInterval(() => {
       elapsed++
       if (!contained) files += 25 + Math.floor(Math.random() * 30)
@@ -129,8 +135,8 @@
 
 <!-- characters -->
 <div class="pointer-events-none absolute inset-0 z-10">
-  <Portrait src={portrait('kwame', kwameExpr)} name="Kwame Boateng" active={speaking === 'kwame'} class="absolute bottom-0 left-[3%] h-[74vh] w-[50vh]" />
-  <Portrait src={portrait('efua', efuaExpr)} name="Efua Mensah" active={speaking === 'efua'} class="absolute bottom-0 left-[57%] h-[76vh] w-[51vh]" />
+  <Portrait src={portrait('kwame', kwameExpr) ?? ''} name="Kwame Boateng" active={speaking === 'kwame'} class="absolute bottom-0 left-[3%] h-[74vh] w-[50vh]" />
+  <Portrait src={portrait('efua', efuaExpr) ?? ''} name="Efua Mensah" active={speaking === 'efua'} class="absolute bottom-0 left-[57%] h-[76vh] w-[51vh]" />
 </div>
 
 <!-- incident HUD: IR lifecycle + clock -->
@@ -178,9 +184,8 @@
     <div class="mx-auto flex w-fit items-center gap-3" in:fly={{ y: 16, duration: 400 }}>
       <div class="chamfer glass glass-blur flex items-center gap-3 px-4 py-3">
         <Icon name={evidence ? 'shield' : 'warn'} size={20} class={evidence ? 'text-jade-400' : 'text-amber-400'} />
-        <div><div class="font-display text-[14px] text-mist-50">{evidence ? 'Contained cleanly' : 'Contained, evidence lost'}</div><div class="hud-label !text-[10px]">Objective 4.8 · Incident response</div></div>
+        <div><div class="font-display text-[14px] text-mist-50">{evidence ? 'Contained cleanly' : 'Contained, evidence lost'}</div><div class="hud-label !text-[10px]">Incident response</div></div>
       </div>
-      <button class="btn-plate h-12" onclick={() => { beat = 0; contained = false; evidence = true; finished = false; files = 14382; music('incident') }}><Icon name="reset" size={14} />Replay</button>
     </div>
   {/if}
 </div>

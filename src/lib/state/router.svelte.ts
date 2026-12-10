@@ -1,37 +1,38 @@
-export type Route = 'hub' | 'siem' | 'firewall' | 'campus' | 'incident'
-export const ROUTES: Route[] = ['hub', 'siem', 'firewall', 'campus', 'incident']
+/**
+ * Hash router with one optional parameter: #/mission/1.5, #/codex, #/hub.
+ * Screen swaps happen while the kente wipe covers the screen (see Wipe.svelte).
+ */
+export type RouteName = 'title' | 'hub' | 'mission' | 'codex' | 'clearance' | 'check' | 'profile'
+export const ROUTES: RouteName[] = ['title', 'hub', 'mission', 'codex', 'clearance', 'check', 'profile']
+export interface Loc { name: RouteName; param: string }
 
-function parse(): Route {
-  const h = location.hash.replace(/^#\/?/, '').split('?')[0] as Route
-  return ROUTES.includes(h) ? h : 'hub'
+function parse(): Loc {
+  const [n, p = ''] = location.hash.replace(/^#\/?/, '').split('/')
+  const name = (ROUTES as string[]).includes(n) ? (n as RouteName) : 'title'
+  return { name, param: decodeURIComponent(p) }
 }
+const same = (a: Loc, b: Loc) => a.name === b.name && a.param === b.param
 
 class Router {
-  current = $state<Route>(parse())
-  /** Route being transitioned to (wipe covers the screen while this is set). */
-  pending = $state<Route | null>(null)
+  current = $state<Loc>(typeof location === 'undefined' ? { name: 'title', param: '' } : parse())
+  pending = $state<Loc | null>(null)
 
   constructor() {
     if (typeof window !== 'undefined') {
       window.addEventListener('hashchange', () => {
-        const r = parse()
-        if (r !== this.current && !this.pending) this.go(r, false)
+        const l = parse()
+        if (!same(l, this.current) && !this.pending) this.go(l.name, l.param, false)
       })
     }
   }
-
-  go(r: Route, push = true) {
-    if (r === this.current || this.pending) return
-    this.pending = r
-    if (push) history.pushState(null, '', `#/${r}`)
+  go(name: RouteName, param = '', push = true) {
+    const l = { name, param }
+    if (same(l, this.current) || this.pending) return
+    this.pending = l
+    if (push) history.pushState(null, '', `#/${name}${param ? '/' + encodeURIComponent(param) : ''}`)
   }
-  /** Called by the transition layer at the moment the screen is fully covered. */
-  commit() {
-    if (this.pending) this.current = this.pending
-  }
-  done() {
-    this.pending = null
-  }
+  commit() { if (this.pending) this.current = this.pending }
+  done() { this.pending = null }
 }
 
 export const router = new Router()
