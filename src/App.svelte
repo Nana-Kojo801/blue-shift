@@ -31,6 +31,8 @@
   $effect(() => {
     const r = router.current
     SCREENS[r.name]().then((m) => { if (router.current === r) Screen = m.default })
+    // Kasa pings belong to the office; don't let one linger over a mission or exam.
+    if (r.name !== 'hub') game.kasa = []
   })
   onMount(() => {
     const warm = () => { SCREENS.hub(); SCREENS.mission() }

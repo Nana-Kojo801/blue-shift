@@ -173,6 +173,7 @@
   .n-crit .disc { box-shadow: 0 0 0 2px #f2a541, 0 0 18px -4px #f2a541; color: #ffc874; }
   .n-at .disc { background: #3a2a0a; color: #ffc874; box-shadow: 0 0 0 3px #f2a541, 0 0 26px #f2a541; }
   .n-path .disc { color: #f2a541; box-shadow: 0 0 0 1px #f2a541; }
-  .n-reach .disc { animation: reach 1.4s ease-in-out infinite; }
-  @keyframes reach { 50% { box-shadow: 0 0 0 2px #ffc874, 0 0 22px -2px #f2a541; } }
+  /* Static ring so the cue survives calm mode; the pulse is an extra. */
+  .n-reach .disc { color: #c9f6f8; background: #0e2a36; box-shadow: 0 0 0 2px rgba(139, 230, 234, 0.75), 0 0 18px -4px #4fd1d9; animation: reach 1.4s ease-in-out infinite; }
+  @keyframes reach { 50% { box-shadow: 0 0 0 3px #8be6ea, 0 0 26px -2px #4fd1d9; } }
 </style>

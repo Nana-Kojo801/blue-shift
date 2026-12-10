@@ -56,7 +56,9 @@ Known gaps for Phase 3: JPEG fallbacks for pre-Big-Sur Safari (WebP); settings p
   - hash changes dropped during a screen wipe (now queued);
   - stage columns running under the footer at 1366×768 (grid rows now `minmax(0,1fr)`);
   - a sparse Slots layout (now centred, with slot cards);
-  - mission apps labelled with the wrong tool.
+  - mission apps labelled with the wrong tool;
+  - reachable hosts in attack graphs only shown by a pulse, which calm mode turns off (now a static cyan ring);
+  - a Kasa ping from the office lingering over the mission that it started (now cleared on leaving the office).
 - Memory: navigating 18 missions in one tab keeps the JS heap at about 5 MB with no listener growth.
 - Old Mac: JPEG/PNG fallbacks for browsers without WebP (Catalina Safari), chosen at runtime. Builds target Safari 14 and Chrome/Firefox 90. Quality tiers and calm motion from Phase 2 carry over.
 - The containment graph now waits two ticks before spreading.
