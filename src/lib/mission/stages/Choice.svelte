@@ -7,6 +7,7 @@
   import type { ChoiceStage, ChoiceOption, Line, StageResult, Evidence } from '../types'
   import { portrait, CAST, type CastId } from '$lib/data/assets'
   import { settings } from '$lib/state/settings.svelte'
+  import { shuffle } from '../grade'
   import { sfx } from '$lib/audio/audio'
 
   /**
@@ -25,7 +26,9 @@
   const dec = $derived(stage.decisions[d])
   const cast = $derived<CastId[]>(stage.cast ?? [...new Set(stage.decisions.flatMap((x) => [...x.lead, ...x.options.flatMap((o) => o.reply)].map((l) => l.who)))].slice(0, 3) as CastId[])
   const atChoice = $derived(phase === 'lead' && li === queue.length - 1)
-  const choices = $derived(atChoice ? dec.options.map((o, i) => ({ id: String(i), label: o.label, icon: o.icon, hint: o.hint, tone: 'amber' as const })) : [])
+  // Data lists the best option first; show each decision's options in a shuffled order (ids keep the data index).
+  const orders = stage.decisions.map((x) => shuffle(x.options.map((_, i) => i)))
+  const choices = $derived(atChoice ? orders[d].map((i) => { const o = dec.options[i]; return { id: String(i), label: o.label, icon: o.icon, hint: o.hint, tone: 'amber' as const } }) : [])
   const slots = ['left-[4%]', 'right-[4%]', 'left-1/2 -translate-x-1/2']
 
   function next() {

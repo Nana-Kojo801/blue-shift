@@ -272,6 +272,25 @@ const m: Mission[] = [
     brief: [{ who: 'auditor', text: 'Your Central Payments Authority examination is next week. Show me evidence.' }],
     stages: [
       {
+        kind: 'sort', app: 'ledger', prompt: 'File each finding under the rule it touches.',
+        bins: [
+          { id: 'pci', label: 'PCI DSS', icon: 'cedi', tone: 'amber', sub: 'card data' },
+          { id: 'gdpr', label: 'Privacy law', icon: 'user', tone: 'cyan', sub: 'GDPR, data subjects' },
+          { id: 'retain', label: 'Inventory & retention', icon: 'database', tone: 'jade', sub: 'what you hold, how long' },
+          { id: 'care', label: 'Due care', icon: 'shield', tone: 'coral', sub: 'reasonable protection' },
+        ],
+        items: [
+          { id: 'c1', text: 'Card numbers found in a test database', bin: 'pci', concept: 'pci-dss', why: 'Cardholder data outside the protected zone.' },
+          { id: 'c2', text: 'Branch card terminals never scanned', bin: 'pci', concept: 'pci-dss', why: 'PCI DSS requires regular scans.' },
+          { id: 'c3', text: 'A customer in Germany asks what data you hold on her', bin: 'gdpr', concept: 'data-subject', why: 'A data subject access request.' },
+          { id: 'c4', text: 'No consent records for marketing emails to EU users', bin: 'gdpr', concept: 'gdpr', why: 'GDPR needs a lawful basis, such as consent.' },
+          { id: 'c5', text: 'Nobody knows which systems hold customer IDs', bin: 'retain', concept: 'data-inventory', why: 'You cannot protect what you have not inventoried.' },
+          { id: 'c6', text: 'Call recordings kept forever "just in case"', bin: 'retain', concept: 'data-inventory', why: 'Keep data only as long as needed.' },
+          { id: 'c7', text: 'Patches applied on schedule, with records', bin: 'care', concept: 'due-care', why: 'Acting as a reasonable organisation would.' },
+          { id: 'c8', text: 'Staff trained every year, attendance logged', bin: 'care', concept: 'due-care', why: 'Ongoing, evidenced protection.' },
+        ],
+      },
+      {
         kind: 'quiz', app: 'ledger', prompt: 'Prepare the evidence pack.',
         questions: [
           { text: 'You need proof servers match a security benchmark, automatically. Which tool?', options: ['SCAP-based compliance scan', 'Port scanner', 'Packet capture', 'Honeypot'], answer: 0, concept: 'scap', why: 'SCAP checks configuration against benchmarks.' },
@@ -287,6 +306,7 @@ const m: Mission[] = [
       { concept: 'scap', icon: 'check', line: 'Scan configs against benchmarks, automatically.', lens: 'SCAP and CIS-style benchmarks.' },
       { concept: 'attestation', icon: 'cert', line: 'Someone accountable signs that it is true.', lens: 'Internal and external attestation.' },
       { concept: 'non-compliance', icon: 'warn', line: 'Fines, sanctions, reputation, licence.', lens: 'Consequences of non-compliance.' },
+      { concept: 'pci-dss', icon: 'cedi', line: 'Touch card data and PCI DSS applies to you.', lens: 'GDPR protects people; PCI DSS protects card data.' },
     ],
   },
   {

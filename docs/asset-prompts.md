@@ -221,3 +221,119 @@ Use the reference only for painting style, lighting and palette. Painterly semi-
 ```text
 Use the reference only for painting style, lighting and palette. Painterly semi-realistic game sprite: full-body side view of a Ghanaian man office worker in his thirties walking to the left holding a coffee cup, short-sleeved shirt and chinos, a lanyard, mid-stride, lit by warm amber from one side and cyan rim from the other, slightly soft-focus as if in the middle distance. Fully transparent background, no shadow, no text.
 ```
+
+## Phase 3 additions
+
+All on the free unlimited allowance (`use_unlim: true`), with the hub painting (job `282e1221…`) as the style reference. Paintings were converted with the same pipeline (1920 px + 1280 px "-lo" WebP; JPEG copy in `assets/fallback/`).
+
+### env/meeting.webp
+- Job: `dc2c2cc5-0124-4700-9b5b-a4ba9426a842` · model `nano_banana_pro` · 16:9 2k
+
+```text
+Use the reference image only for painting style, brushwork, film grain and color palette. New scene, premium narrative video game environment art: a glass-walled conference room in the same Accra fintech office at dusk, eye-level from the head of a long dark wood table with leather chairs, a large wall screen glowing soft teal (no readable text), a kente-pattern art panel on the wall, floor-to-ceiling windows with the Accra skyline and a hazy orange Harmattan sunset, pendant lamps casting warm amber pools on the table, notepads and water glasses. Calm, serious, the centre of the image open so characters can stand in front. No people, no text, no logos, no watermark.
+```
+
+### env/canteen.webp
+- Job: `52a71a5c-5118-4eaf-9b22-0c765518b13e` · model `nano_banana_pro` · 16:9 2k
+
+```text
+Use the reference image only for painting style, brushwork, film grain and color palette. New scene, premium narrative video game environment art: a small warm office canteen in the same Accra office at lunchtime light turning to dusk, eye-level, a serving counter with steaming pots of jollof rice and kelewele, colourful wax-print tablecloths, a fridge, a wall-mounted Wi-Fi access point blinking, a wall clock, a window to the city, a few chairs, a forgotten laptop open on a table. Homely and lively, amber light from the left, teal ambient from the right. No people, no text, no logos, no watermark.
+```
+
+### env/lobby.webp
+- Job: `16915bcd-9217-4a78-8e0c-4e42af3e8eff` · model `nano_banana_pro` · 16:9 2k
+
+```text
+Use the reference image only for painting style, brushwork, film grain and color palette. New scene, premium narrative video game environment art: the ground-floor reception lobby of the same Accra fintech building at early evening, eye-level, a reception desk with a monitor, glass security turnstiles with badge readers glowing cyan, a side service door propped next to stacked delivery boxes, a ceiling dome camera, potted palms, polished stone floor reflecting amber lights, glass entrance doors with the dusky street outside. Clean, slightly tense mood. No people, no text, no logos, no watermark.
+```
+
+### env/office.webp
+- Job: `79058124-1e43-4a86-8532-cc68d14cbd77` · model `nano_banana_pro` · 16:9 2k
+
+```text
+Use the reference image only for painting style, brushwork, film grain and color palette. New scene, premium narrative video game environment art: the private office of the Head of Security in the same Accra office at night, eye-level from the doorway, a tidy desk with two monitors glowing teal, a whiteboard with abstract diagrams (no readable text), a framed kente cloth, a bookshelf with binders, a small plant, a window with city lights, a single amber desk lamp. Focused, quiet authority, centre of the image calm for a character to stand. No people, no text, no logos, no watermark.
+```
+
+### env/cafe.webp
+- Job: `18ef787b-dfe8-4c36-ad35-fd09528c130f` · model `nano_banana_pro` · 16:9 2k
+
+```text
+Use the reference image only for its painting style, brushwork, film grain and colour palette. Premium narrative video game environment key art, painterly semi-realistic digital painting, warm amber practical lights against deep teal and indigo shadows, atmospheric haze, soft bloom. SCENE: eye-level view inside a busy trendy coffee shop in Osu, Accra at dusk. Wooden counter with an espresso machine on the right, chalkboard menu with abstract squiggles, warm Edison bulbs, a few customers on laptops seen from behind, one laptop left open and unattended on a table in the foreground with a phone beside it, a small public Wi-Fi router blinking on a shelf, a QR code stand on a table, kente cushions on a bench, big street window showing passing traffic lights and a tro-tro bus outside. Lower fifth is an empty wooden table surface close to the viewer. No readable text, no logos, no watermark.
+```
+
+### env/branch.webp
+- Job: `1c6a089b-79ba-49ce-8610-53058749c985` · model `nano_banana_pro` · 16:9 2k
+
+```text
+Use the reference image only for its painting style, brushwork, film grain and colour palette. Premium narrative video game environment key art, painterly semi-realistic digital painting, warm amber light against deep teal and indigo shadows, atmospheric haze, soft bloom. SCENE: small mobile-money and agent banking branch kiosk in a market town in Ghana at dusk, seen from the street. A narrow shopfront painted in faded yellow and green, a counter with a card payment terminal, a cash drawer, an old desktop PC and a small network box with blinking lights, a hand-painted sign shape with no readable letters, a CCTV dome camera above the door, a roller shutter half open, a motorbike parked outside, market stalls with lanterns in the background, power cables overhead. Lower fifth is dusty red laterite street close to the viewer. No readable text, no logos, no watermark.
+```
+
+### env/lab.webp
+- Job: `533aa310-5c8a-4727-8aa4-46d12e6c2e6e` · model `nano_banana_pro` · 16:9 2k
+
+```text
+Use the reference image only for its painting style, brushwork, film grain and colour palette. Premium narrative video game environment key art, painterly semi-realistic digital painting, cool cyan monitor light and one warm amber desk lamp against deep indigo shadows, soft bloom. SCENE: a small digital forensics lab at night. A workbench with an open laptop chassis, a write blocker device connected by cables to a hard drive, labelled evidence bags in a tray, a chain-of-custody clipboard, anti-static mat, a forensic workstation with three monitors showing abstract hex dumps and timelines in cyan, a steel evidence locker with a padlock, a magnifier lamp, gloves, a camera on a small tripod photographing a phone. Calm, precise, methodical atmosphere. Lower fifth is the dark workbench surface close to the viewer. No readable text, no logos, no watermark.
+```
+
+### env/board.webp
+- Job: `77222887-ada4-4ef5-9801-e05cb73a2e0d` · model `nano_banana_pro` · 16:9 2k
+
+```text
+Use the reference image only for its painting style, brushwork, film grain and colour palette. Premium narrative video game environment key art, painterly semi-realistic digital painting, warm amber lamp light against deep teal and indigo shadows, soft bloom, film grain. SCENE: straight-on view of a large cork investigation board on an office wall at night, filling most of the frame. Pinned blank index cards, blank photographs of buildings and laptops, printed network diagrams with no readable text, sticky notes, a map of West Africa, red string connecting pins across the board, a few cards circled in amber marker. A desk lamp on the left lights the board warmly, cyan monitor glow from the right edge. The centre of the board is relatively clear so game UI can sit on top. No readable text, no logos, no watermark.
+```
+
+### Portraits and expressions (Phase 3)
+
+GPT Image 2.6, medium quality, 1k, 2:3, transparent background. References: the hub style job plus the character's base portrait (for identity) where noted. Cropped to the alpha bounding box and saved as 560 px WebP (palette PNG copy in `assets/fallback/`). Full prompts are stored with each job in Higgsfield.
+
+| File | Job | Notes |
+|---|---|---|
+| portraits/fiifi-neutral.webp | `82cdf6e0-a5c1-44b1-a092-070d1e98607b` | gpt_image_2_6 2:3 transparent |
+| portraits/selorm-happy.webp | `7dea9f45-1292-4435-81b0-b19410548cfd` | gpt_image_2_6 (style ref only) |
+| portraits/adaeze-stern.webp | `5a558062-7c4b-4cf4-877f-b04e128b16b7` | gpt_image_2_6 |
+| portraits/grace-worried.webp | `8df14ae0-dbd3-45bc-aefc-916b8649a1d1` | gpt_image_2_6 refs style+base |
+| portraits/nii-worried.webp | `64015bd2-0de0-4bf0-98b8-2f023a1cd7d2` | gpt_image_2_6 refs style+base |
+| portraits/efua-happy.webp | `68b67149-03c6-4fc0-aa7e-f3f017db8c16` | gpt_image_2_6 refs style+base |
+| portraits/yaw-stern.webp | `da4f1302-129c-4e5a-82bd-014a1bab5a25` | refs style+base |
+| portraits/ines-amused.webp | `9c3ddf7e-aab9-4cd4-af3a-18de75a98d2e` | refs style+base |
+| portraits/fiifi-smug.webp | `98c76373-e926-47fd-b076-d38e9d4d0294` | refs style+fiifi-neutral |
+| portraits/auditor-neutral.webp | `16ae23f4-6217-40a2-b9cd-b7295d6056b6` | style ref (Abena Kyei) |
+| portraits/courier-neutral.webp | `c3a13bce-80f1-430e-bcf1-4d48f9b05b02` | style ref |
+| portraits/harmattan-neutral.webp | `ecf5ece6-6f18-4608-a1e7-99febdafa65d` | style ref (hooded, faceless) |
+
+### env/title.webp
+- Job: `4aebfb8c-d392-416f-8209-38d89d865588` · Nano Banana Pro, 16:9. Key art: the SikaRail tower at dusk, used on the title screen.
+
+### Music (ElevenLabs Music v2.5, paid credits: about 97 of 160)
+
+Instrumental, one shared palette (log drum, kalimba, warm analog pads). Loops were crossfaded end-to-start (2 s, equal power) after trimming fade-outs; stings trimmed at -60 dB.
+
+| File | Job | Length |
+|---|---|---|
+| audio/music/theme.mp3 | `5b6e3a3b-de73-413e-b99e-87cf13d17291` | 88 s loop |
+| audio/music/hub.mp3 | `357a43a1-5e8f-43c0-b1c6-86b67dd9da05` | 118 s loop |
+| audio/music/investigate.mp3 | `16fd4ca6-c670-4595-a37a-7f5b04fbd8fc` | 118 s loop |
+| audio/music/incident.mp3 | `2abf9e02-3c87-4c15-a7f1-16e0722485ae` | 87 s loop |
+| audio/music/map.mp3 | `088103e6-a375-49e4-9b28-e5e6d5da8cf6` | 88 s loop |
+| audio/music/boss.mp3 | `5b387a93-5cdd-4253-8757-c0ec743e5baf` | 113 s loop |
+| audio/music/victory.mp3 | `4103fd40-59f3-4543-866c-dbb7a65bee9d` | 18.5 s sting |
+| audio/music/failure.mp3 | `19ef2a61-72a8-446a-b906-d5b72cf50a78` | 14.6 s sting |
+
+### Sound effects (Epidemic Sound via Higgsfield, personal use)
+
+Trimmed, normalised to -3 dBFS peak, mono 96 kbps. UI blips (click, hover, toggle, place, open, close, ping) stay on WebAudio synthesis.
+
+| File | Epidemic ID | Title |
+|---|---|---|
+| audio/sfx/notify.mp3 | `ca606dde-a0ba-4749-beb3-40e412003ce6` | Soft Confirm Chime |
+| audio/sfx/alert.mp3 | `efa83005-34fb-4898-8719-0cc9dd4fc7d5` | Warnings, Small, Digital |
+| audio/sfx/alarm.mp3 | `eea27ba1-cd6c-4de5-965f-9fc9a2e03a3c` | Burglar Alarm, Loop (short) |
+| audio/sfx/success.mp3 | `04856d97-e671-4a7b-a9f6-3181f5e13c71` | Chord, Positive, Ascend, Confirm |
+| audio/sfx/fail.mp3 | `1f675370-8d8c-4e4d-9324-a289adac1b96` | Error, Cancel, Short, Negative |
+| audio/sfx/whoosh.mp3 | `93505bfe-e95d-4b5f-96aa-508d405b7013` | Swish, Short, Bright, Fast |
+| audio/sfx/door.mp3 | `29b1f4fe-8cc6-4c84-a47e-581d93443225` | Hotel Door Key Beep |
+| audio/sfx/camera.mp3 | `8e248136-d012-4985-97dd-2618059bca20` | Digital Shutter Click |
+| audio/sfx/type.mp3 | `0a6c168c-0bf2-4fe0-9bd2-ff7afd0b74af` | Keyboard, Short Key Presses |
+| audio/sfx/buzz.mp3 | `38a10ae7-5872-4ad7-a8f3-52516c14f363` | Harsh Glitch Noise |
+| audio/sfx/deny.mp3 | `5105bbe1-5fbd-4db0-8b6d-260f394a4f54` | Access Denied |
+| audio/sfx/allow.mp3 | `3594f78f-b861-4480-acc1-3b54862b9ad2` | Access Granted 08 |

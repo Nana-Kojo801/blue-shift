@@ -2,6 +2,7 @@
   import { fly } from 'svelte/transition'
   import Icon from '$lib/components/icons/Icon.svelte'
   import StageFoot from '../StageFoot.svelte'
+  import { shuffleOptions } from '../grade'
   import type { CalcStage, StageResult } from '../types'
   import { settings } from '$lib/state/settings.svelte'
   import { sfx } from '$lib/audio/audio'
@@ -11,6 +12,7 @@
    * RPO/RTO against a backup schedule, a CVSS-like score). Play with it, then answer the question.
    */
   let { stage, onfinish }: { stage: CalcStage; onfinish: (r: StageResult) => void } = $props()
+  const question = shuffleOptions(stage.question)
   let v = $state<Record<string, number>>(Object.fromEntries(stage.sliders.map((s) => [s.id, s.value])))
   let pick = $state<number | null>(null)
   let checked = $state(false)
@@ -46,8 +48,8 @@
   })
 
   function check() {
-    const ok = pick === stage.question.answer
-    result = { score: ok ? 1 : 0, evidence: [{ concept: stage.question.concept, ok }], notes: [] }
+    const ok = pick === question.answer
+    result = { score: ok ? 1 : 0, evidence: [{ concept: question.concept, ok }], notes: [] }
     checked = true
     sfx(ok ? 'success' : 'deny')
   }
@@ -70,14 +72,14 @@
       <div class="hud-label">{board.label}</div>
       <div class="mt-1 font-display text-[40px] leading-none text-mist-50 num">{board.big}</div>
       <div class="mt-3 h-2 overflow-hidden rounded-full bg-ink-700"><div class="h-full origin-left rounded-full bg-gradient-to-r from-jade-400 via-amber-400 to-alarm-500 transition-transform duration-300" style="transform:scaleX({board.meter})"></div></div>
-      <div class="mt-8 text-[16px] leading-snug text-mist-50">{stage.question.text}</div>
+      <div class="mt-8 text-[16px] leading-snug text-mist-50">{question.text}</div>
       <div class="mt-3 grid gap-2">
-        {#each stage.question.options as o, i}
-          {@const st = checked ? (i === stage.question.answer ? 'is-ok' : i === pick ? 'is-bad' : 'opacity-50') : pick === i ? 'is-picked' : ''}
+        {#each question.options as o, i}
+          {@const st = checked ? (i === question.answer ? 'is-ok' : i === pick ? 'is-bad' : 'opacity-50') : pick === i ? 'is-picked' : ''}
           <button class="tile {st}" onclick={() => { if (!checked) { pick = i; sfx('click') } }}><span class="font-mono text-[11px] text-mist-400">{String.fromCharCode(65 + i)}</span>{o}</button>
         {/each}
       </div>
-      {#if checked}<p class="mt-4 flex items-start gap-2 text-[13px] leading-snug text-mist-200" in:fly={{ y: 8, duration: settings.calm ? 0 : 260 }}><Icon name="bulb" size={14} class="mt-0.5 text-amber-400" />{stage.question.why}</p>{/if}
+      {#if checked}<p class="mt-4 flex items-start gap-2 text-[13px] leading-snug text-mist-200" in:fly={{ y: 8, duration: settings.calm ? 0 : 260 }}><Icon name="bulb" size={14} class="mt-0.5 text-amber-400" />{question.why}</p>{/if}
     </div>
   </div>
   <StageFoot ready={pick !== null} {checked} score={result?.score ?? 0} oncheck={check} oncontinue={() => result && onfinish(result)} label="Answer">

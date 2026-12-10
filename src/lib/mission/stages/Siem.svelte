@@ -11,6 +11,7 @@
   import { settings } from '$lib/state/settings.svelte'
   import { sfx } from '$lib/audio/audio'
   import { pad2 } from '$lib/utils'
+  import { shuffleOptions } from '../grade'
 
   /**
    * Lantern investigation. A real query engine (BQL) over a scenario's logs. Query chips get
@@ -27,7 +28,8 @@
   let error = $state('')
   let now = $state(Date.now())
   let fresh = $state.raw(new Set<number>())
-  let answers = $state<(number | null)[]>(stage.questions.map(() => null))
+  const questions = stage.questions.map((x) => shuffleOptions(x))
+  let answers = $state<(number | null)[]>(questions.map(() => null))
   let acted = $state(false)
   let checked = $state(false)
   let res = $state<StageResult | null>(null)
@@ -100,7 +102,7 @@
   function answer(qi: number, oi: number) {
     if (answers[qi] !== null) return
     answers[qi] = oi
-    sfx(oi === stage.questions[qi].answer ? 'success' : 'deny')
+    sfx(oi === questions[qi].answer ? 'success' : 'deny')
   }
   function act() {
     if (acted) return
@@ -109,7 +111,7 @@
     sfx('deny'); sfx('success')
   }
   function check() {
-    const ev: Evidence[] = stage.questions.map((q, i) => ({ concept: q.concept, ok: answers[i] === q.answer }))
+    const ev: Evidence[] = questions.map((q, i) => ({ concept: q.concept, ok: answers[i] === q.answer }))
     if (stage.action) ev.push({ concept: stage.action.concept, ok: acted })
     res = { score: ev.filter((e) => e.ok).length / ev.length, evidence: ev, notes: [] }
     checked = true
@@ -199,7 +201,7 @@
 
     <aside class="no-scrollbar flex flex-col gap-3 overflow-y-auto bg-ink-900/70 p-3">
       <div class="hud-label flex items-center gap-1.5"><Icon name="target" size={12} />Case questions</div>
-      {#each stage.questions as q, qi}
+      {#each questions as q, qi}
         <div class="chamfer-sm bg-ink-800/80 p-3 ring-1 ring-white/5" in:fly={{ x: 16, duration: settings.calm ? 0 : 320, delay: qi * 80, easing: cubicOut }}>
           <p class="mb-2 text-[13px] leading-snug text-mist-50">{q.text}</p>
           <div class="grid gap-1">
@@ -219,7 +221,7 @@
     </aside>
   </div>
   <StageFoot ready={answeredAll && (!stage.action || acted)} {checked} score={res?.score ?? 0} oncheck={check} oncontinue={() => res && onfinish(res)} label="Close case">
-    {#snippet status()}<span class="hud-label">{events.length} events · {answers.filter((a) => a !== null).length}/{stage.questions.length} answered · type your own BQL or use a chip</span>{/snippet}
+    {#snippet status()}<span class="hud-label">{events.length} events · {answers.filter((a) => a !== null).length}/{questions.length} answered · type your own BQL or use a chip</span>{/snippet}
   </StageFoot>
 </div>
 

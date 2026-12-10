@@ -53,7 +53,7 @@ Every SY0-701 objective, and every sub-topic group within it, maps to at least o
 | 4.6 | Identity and access management | 1.4, 1.7, 9.4 | 1.4, 1.7, 2.4, 2.5, 3.7, 5.1, 6.4, 8.7, 9.4 | 14 / 36 | 10 |
 | 4.7 | Automation and orchestration | 8.5 | 8.5 | 4 / 9 | 3 |
 | 4.8 | Incident response | 6.7, 7.2, 7.3, 7.7, 7.8, 8.9, 9.1, 9.5 | 6.7, 6.8, 7.2, 7.3, 7.4, 7.7, 7.8, 8.5, 8.9, 9.1, 9.3, 9.4, 9.5 | 13 / 22 | 7 |
-| 4.9 | Data sources for investigations | 1.5, 3.8, 5.8, 7.4 | 3.8, 9.1, 9.5 | 2 / 13 | 9 |
+| 4.9 | Data sources for investigations | 1.5, 3.8, 5.8, 7.4 | 1.5, 3.8, 9.1, 9.5 | 6 / 13 | 9 |
 
 ### Domain 5: Program Management & Oversight (20%)
 
@@ -62,7 +62,7 @@ Every SY0-701 objective, and every sub-topic group within it, maps to at least o
 | 5.1 | Security governance | 3.7, 7.7, 8.3 | 3.7, 8.3, 8.6 | 10 / 18 | 4 |
 | 5.2 | Risk management | 4.2, 7.5, 8.1, 8.9 | 7.5, 8.1 | 9 / 26 | 10 |
 | 5.3 | Third-party risk | 6.1, 8.2, 8.9, 9.3 | 4.6, 6.1, 6.4, 8.2, 8.9 | 14 / 16 | 7 |
-| 5.4 | Security compliance | 8.7, 8.9, 9.5 | 8.7, 8.9, 9.5 | 3 / 10 | 2 |
+| 5.4 | Security compliance | 8.7, 8.9, 9.5 | 8.7, 8.9, 9.5 | 8 / 10 | 2 |
 | 5.5 | Audits and assessments | 2.3, 6.1, 6.2, 6.4, 6.6, 6.7, 6.8, 8.7 | 2.3, 4.6, 6.1, 6.2, 6.4, 6.5, 6.6, 6.7, 7.4, 8.7 | 14 / 19 | 4 |
 | 5.6 | Security awareness | 1.3, 3.1, 3.2, 3.3, 3.5, 3.7, 3.8, 9.4 | 1.1, 3.1, 3.2, 3.3, 3.7, 9.4 | 7 / 10 | 4 |
 

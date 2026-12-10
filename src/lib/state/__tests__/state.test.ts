@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { gradeOf, combine, tally, shuffle, XP, PASS } from '$lib/mission/grade'
+import { gradeOf, combine, tally, shuffle, shuffleOptions, XP, PASS } from '$lib/mission/grade'
 import { migrate, fresh, applyEvidence, masteryOf, levelOf, LADDER, SAVE_VERSION, save } from '$lib/state/save.svelte'
 import { unlocked, shiftUnlocked, currentShift, nextMission, completedCount } from '$lib/state/progress'
 import { SHIFTS } from '$lib/data/shifts'
@@ -34,6 +34,17 @@ describe('grading', () => {
     const t = tally([{ concept: 'x', ok: true }, { concept: 'y', ok: false }])
     expect(t.score).toBe(0.5)
     expect(tally([]).score).toBe(0)
+  })
+  it('shuffles options but keeps the answer pointing at the same text', () => {
+    const q = { options: ['right', 'w1', 'w2', 'w3'], answer: 0 }
+    const positions = new Set<number>()
+    for (let k = 1; k < 40; k++) {
+      const s = shuffleOptions(q, k / 41)
+      expect(s.options[s.answer]).toBe('right')
+      expect([...s.options].sort()).toEqual([...q.options].sort())
+      positions.add(s.answer)
+    }
+    expect(positions.size).toBeGreaterThan(2)
   })
   it('shuffles deterministically by seed without losing items', () => {
     const a = [1, 2, 3, 4, 5, 6, 7, 8]

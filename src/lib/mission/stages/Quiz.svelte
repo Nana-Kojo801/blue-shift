@@ -6,6 +6,7 @@
   import type { QuizStage, StageResult, Evidence } from '../types'
   import { settings } from '$lib/state/settings.svelte'
   import { sfx } from '$lib/audio/audio'
+  import { shuffleOptions } from '../grade'
 
   /** Quiz: rapid scenario calls, one at a time. Instant feedback, one line of why. Keys 1–4. */
   let { stage, onfinish }: { stage: QuizStage; onfinish: (r: StageResult) => void } = $props()
@@ -14,7 +15,9 @@
   let ev: Evidence[] = []
   let done = $state(false)
   let result = $state<StageResult | null>(null)
-  const q = $derived(stage.questions[i])
+  // Options shuffled once per stage mount (the runner keys stages, so this is stable).
+  const questions = stage.questions.map((x) => shuffleOptions(x))
+  const q = $derived(questions[i])
 
   function answer(n: number) {
     if (pick !== null || done) return
@@ -24,7 +27,7 @@
     sfx(ok ? 'success' : 'deny')
   }
   function next() {
-    if (i < stage.questions.length - 1) { i++; pick = null; return }
+    if (i < questions.length - 1) { i++; pick = null; return }
     result = { score: ev.filter((e) => e.ok).length / ev.length, evidence: ev, notes: [] }
     done = true
     onfinish(result)
@@ -63,7 +66,7 @@
       </div>
     {/key}
   </div>
-  <StageFoot ready={pick !== null} checked={false} oncheck={next} label={i < stage.questions.length - 1 ? 'Next' : 'Finish'}>
-    {#snippet status()}<span class="hud-label">Question {i + 1} of {stage.questions.length} · keys 1–{q.options.length}</span>{/snippet}
+  <StageFoot ready={pick !== null} checked={false} oncheck={next} label={i < questions.length - 1 ? 'Next' : 'Finish'}>
+    {#snippet status()}<span class="hud-label">Question {i + 1} of {questions.length} · keys 1–{q.options.length}</span>{/snippet}
   </StageFoot>
 </div>

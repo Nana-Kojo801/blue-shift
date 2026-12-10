@@ -210,12 +210,32 @@ const m: Mission[] = [
         ],
         action: { label: 'Block the source at the VPN', concept: 'firewall-rules' },
       },
+      {
+        kind: 'sort', app: 'lantern', prompt: 'For the report: which log source shows each clue?',
+        bins: [
+          { id: 'fw', label: 'Firewall logs', icon: 'shield', tone: 'cyan', sub: 'allowed / denied traffic' },
+          { id: 'os', label: 'OS security logs', icon: 'file', tone: 'amber', sub: 'logons, privilege use' },
+          { id: 'edr', label: 'Endpoint logs', icon: 'laptop', tone: 'jade', sub: 'processes on a host' },
+          { id: 'pcap', label: 'Packet capture', icon: 'network', tone: 'coral', sub: 'full bytes on the wire' },
+        ],
+        items: [
+          { id: 'l1', text: 'VPN port hit 900 times from one IP', bin: 'fw', concept: 'firewall-logs', why: 'Connection attempts by address and port.' },
+          { id: 'l2', text: 'Denied traffic to port 3389 from abroad', bin: 'fw', concept: 'firewall-logs', why: 'Firewalls log denies.' },
+          { id: 'l3', text: 'Event 4625: failed logon for s.agbeko', bin: 'os', concept: 'os-logs', why: 'Windows Security log.' },
+          { id: 'l4', text: 'A user added to Domain Admins at 02:14', bin: 'os', concept: 'os-logs', why: 'Group changes are OS security events.' },
+          { id: 'l5', text: 'powershell.exe started by a Word document', bin: 'edr', concept: 'endpoint-logs', why: 'Process ancestry lives on the endpoint.' },
+          { id: 'l6', text: 'Which program on a laptop called a strange domain', bin: 'edr', concept: 'endpoint-logs', why: 'EDR ties traffic to the process.' },
+          { id: 'l7', text: 'The exact password the attacker typed in cleartext', bin: 'pcap', concept: 'packet-capture', why: 'Only a capture holds the payload.' },
+          { id: 'l8', text: 'Rebuild the file sent in one session', bin: 'pcap', concept: 'packet-capture', why: 'Full bytes let you carve files.' },
+        ],
+      },
     ],
     win: [{ who: 'kwame', expr: 'relief', text: 'Failures stopped. Real users are getting in again.' }],
     debrief: [
       { concept: 'spraying', icon: 'flow', line: 'Wide and shallow: one password, many accounts.', lens: 'Many users from one IP points to spraying.', confused: 'Brute force is narrow and deep: one account, many guesses.' },
       { concept: 'account-lockout', icon: 'lock', line: 'Lockout stops guessing per account, not across accounts.', lens: 'Lockouts are also an indicator of attack.' },
       { concept: 'siem', icon: 'lantern', line: 'The shape of the data is the clue. Group and count.', lens: 'A SIEM correlates logs from many sources.' },
+      { concept: 'log-sources', icon: 'file', line: 'Each question has a log that answers it: firewall, OS, endpoint or packets.', lens: 'Only a packet capture holds the payload; flows and logs hold summaries.' },
     ],
   },
   {

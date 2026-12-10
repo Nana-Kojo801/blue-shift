@@ -64,3 +64,12 @@ export function shuffle<T>(a: T[], seed = Math.random()): T[] {
   }
   return out
 }
+
+/**
+ * Mission data lists the right answer first (easy to author and review). Shuffle the options
+ * on screen and move the answer index with them, so position never gives the answer away.
+ */
+export function shuffleOptions<Q extends { options: string[]; answer: number }>(q: Q, seed = Math.random()): Q {
+  const order = shuffle(q.options.map((_, i) => i), seed)
+  return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) }
+}
