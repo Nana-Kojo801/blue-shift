@@ -2,11 +2,77 @@
 
 Every SY0-701 objective, and every sub-topic group within it, maps to at least one mission that teaches it through play (**primary**) and usually one or more that reinforce it. Mission IDs refer to `game-design.md` §5. Cert Check and the review queue reinforce everything and are not listed per row.
 
-**Status (Phase 1):** 28 / 28 objectives covered by design, 0 gaps. Every row will be re-checked against built content in Phase 3, and this file updated as missions ship.
+**Status (Phase 3, built):** 28 / 28 objectives covered by the shipped missions, 0 gaps. The first section below is generated from the mission data by `src/lib/data/__tests__/coverage.test.ts`, and the test suite fails if it drifts. The hand-written sub-topic matrix after it is the design intent from Phase 1, kept for the sub-bullet detail.
 
 ---
 
-## 1. Matrix
+<!-- coverage:start -->
+## Built coverage (generated from the mission data)
+
+**68 missions, 506 concepts, 167 bank questions. 28 / 28 objectives covered, 0 gaps.** Attacker seat in 16 missions; manager seat in 18.
+
+"Listed by" = the mission names the objective in its header. "Practised in" = a scored element in the mission awards evidence for a concept of that objective. "Concepts" = concepts of the objective that missions score / all concepts of the objective in the Codex (the rest are reached through Quick Calls, the question bank and Cert Check).
+
+### Domain 1: General Security Concepts (12%)
+
+| Obj | Objective | Listed by | Practised in | Concepts | Bank Qs |
+|---|---|---|---|---|---|
+| 1.1 | Types of security controls | 1.1, 1.6 | 1.1, 3.4, 3.7, 4.2, 4.8 | 8 / 11 | 5 |
+| 1.2 | Fundamental security concepts | 1.1, 1.4, 1.6, 2.6, 3.1, 3.4, 5.2, 6.8 | 1.1, 1.4, 1.6, 1.7, 2.6, 3.1, 5.2, 6.8 | 15 / 26 | 5 |
+| 1.3 | Change management | 4.3 | 4.3 | 6 / 8 | 2 |
+| 1.4 | Cryptographic solutions | 5.1, 5.2, 5.3, 5.4, 5.5, 5.7, 5.8 | 1.2, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 9.3 | 30 / 32 | 16 |
+
+### Domain 2: Threats, Vulnerabilities & Mitigations (22%)
+
+| Obj | Objective | Listed by | Practised in | Concepts | Bank Qs |
+|---|---|---|---|---|---|
+| 2.1 | Threat actors and motivations | 4.6, 8.6, 9.1, 9.2 | 4.6, 8.6, 9.2, 9.4 | 7 / 9 | 4 |
+| 2.2 | Threat vectors and attack surfaces | 1.3, 2.3, 3.1, 3.2, 3.3, 3.5, 3.8, 6.3, 9.3 | 1.1, 1.3, 3.1, 3.2, 3.3, 3.5, 3.7, 3.8, 6.1, 6.3, 6.4, 8.4, 9.3 | 14 / 25 | 9 |
+| 2.3 | Types of vulnerabilities | 4.4, 4.5, 4.7, 4.8, 6.3, 6.5, 8.4, 8.8, 9.3 | 4.4, 4.5, 4.7, 6.3, 6.5, 8.4, 9.3 | 15 / 22 | 8 |
+| 2.4 | Indicators of malicious activity | 1.5, 1.7, 2.4, 2.5, 2.7, 3.4, 3.5, 4.4, 5.1, 5.6, 5.8, 6.4, 6.5, 7.1, 7.4, 7.8, 9.5 | 1.5, 1.7, 2.3, 2.4, 2.5, 2.7, 4.4, 5.1, 5.6, 5.8, 6.4, 6.5, 7.1, 7.4, 9.1, 9.5 | 30 / 42 | 20 |
+| 2.5 | Mitigation techniques | 1.2, 2.1, 4.8 | 1.2, 1.4, 2.1, 3.5, 4.7, 4.8, 6.3, 8.8 | 10 / 18 | 4 |
+
+### Domain 3: Security Architecture (18%)
+
+| Obj | Objective | Listed by | Practised in | Concepts | Bank Qs |
+|---|---|---|---|---|---|
+| 3.1 | Architecture models | 2.1, 8.4, 8.8 | 2.1, 5.4, 6.3, 8.4, 8.8 | 13 / 24 | 6 |
+| 3.2 | Securing enterprise infrastructure | 1.7, 2.1, 2.2, 2.5, 2.6, 2.7 | 1.7, 2.1, 2.2, 2.5, 2.6, 2.7, 4.8, 7.6, 8.8 | 14 / 24 | 10 |
+| 3.3 | Protecting data | 5.5, 5.7 | 1.2, 3.7, 5.4, 5.5, 5.6, 5.7, 8.4 | 10 / 17 | 4 |
+| 3.4 | Resilience and recovery | 7.5, 7.6, 7.7, 7.8 | 7.5, 7.6, 7.7 | 14 / 23 | 7 |
+
+### Domain 4: Security Operations (28%)
+
+| Obj | Objective | Listed by | Practised in | Concepts | Bank Qs |
+|---|---|---|---|---|---|
+| 4.1 | Securing computing resources | 1.2, 2.5, 3.5, 4.4, 4.5, 4.7, 8.8, 9.3 | 1.2, 2.5, 3.5, 3.7, 4.4, 4.5, 4.7, 4.8, 6.3, 9.3 | 15 / 17 | 5 |
+| 4.2 | Asset management | 8.6 | 8.6 | 6 / 7 | 3 |
+| 4.3 | Vulnerability management | 2.3, 4.1, 4.2, 4.5, 4.6, 4.8, 6.2, 6.6, 9.1 | 1.2, 2.3, 4.1, 4.2, 4.5, 4.6, 4.7, 4.8, 6.2, 6.6, 9.1 | 15 / 22 | 6 |
+| 4.4 | Alerting and monitoring | 1.5, 2.7, 4.1, 6.7, 8.7 | 2.7, 4.1, 6.7, 7.4, 8.4, 8.7, 9.4, 9.5 | 7 / 17 | 4 |
+| 4.5 | Enhancing enterprise security | 1.3, 1.7, 2.2, 2.4, 2.7, 3.6, 5.6, 9.4, 9.5 | 1.2, 1.5, 1.7, 2.2, 2.4, 2.5, 3.6, 5.6, 9.4 | 13 / 25 | 7 |
+| 4.6 | Identity and access management | 1.4, 1.7, 9.4 | 1.4, 1.7, 2.4, 2.5, 3.7, 5.1, 6.4, 8.7, 9.4 | 14 / 36 | 10 |
+| 4.7 | Automation and orchestration | 8.5 | 8.5 | 4 / 9 | 3 |
+| 4.8 | Incident response | 6.7, 7.2, 7.3, 7.7, 7.8, 8.9, 9.1, 9.5 | 6.7, 6.8, 7.2, 7.3, 7.4, 7.7, 7.8, 8.5, 8.9, 9.1, 9.3, 9.4, 9.5 | 13 / 22 | 7 |
+| 4.9 | Data sources for investigations | 1.5, 3.8, 5.8, 7.4 | 3.8, 9.1, 9.5 | 2 / 13 | 9 |
+
+### Domain 5: Program Management & Oversight (20%)
+
+| Obj | Objective | Listed by | Practised in | Concepts | Bank Qs |
+|---|---|---|---|---|---|
+| 5.1 | Security governance | 3.7, 7.7, 8.3 | 3.7, 8.3, 8.6 | 10 / 18 | 4 |
+| 5.2 | Risk management | 4.2, 7.5, 8.1, 8.9 | 7.5, 8.1 | 9 / 26 | 10 |
+| 5.3 | Third-party risk | 6.1, 8.2, 8.9, 9.3 | 4.6, 6.1, 6.4, 8.2, 8.9 | 14 / 16 | 7 |
+| 5.4 | Security compliance | 8.7, 8.9, 9.5 | 8.7, 8.9, 9.5 | 3 / 10 | 2 |
+| 5.5 | Audits and assessments | 2.3, 6.1, 6.2, 6.4, 6.6, 6.7, 6.8, 8.7 | 2.3, 4.6, 6.1, 6.2, 6.4, 6.5, 6.6, 6.7, 7.4, 8.7 | 14 / 19 | 4 |
+| 5.6 | Security awareness | 1.3, 3.1, 3.2, 3.3, 3.5, 3.7, 3.8, 9.4 | 1.1, 3.1, 3.2, 3.3, 3.7, 9.4 | 7 / 10 | 4 |
+
+Attacker-seat missions: 2.1, 2.3, 2.4, 3.3, 3.4, 4.4, 5.1, 5.6, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.8, 8.4.
+
+<!-- coverage:end -->
+
+---
+
+## 1. Design matrix (Phase 1, by sub-topic)
 
 ### Domain 1: General Security Concepts (12%)
 

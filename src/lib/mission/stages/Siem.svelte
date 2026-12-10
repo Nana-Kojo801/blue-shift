@@ -118,7 +118,7 @@
 </script>
 
 <div class="flex h-full flex-col">
-  <div class="grid min-h-0 flex-1 grid-cols-[200px_1fr_330px] gap-px bg-ink-950/60">
+  <div class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] grid-cols-[200px_1fr_330px] gap-px bg-ink-950/60">
     <aside class="no-scrollbar overflow-y-auto bg-ink-900/70 p-3">
       <div class="hud-label mb-2 flex items-center gap-1.5"><Icon name="filter" size={12} />Fields</div>
       {#each sc.fields as f}

@@ -135,6 +135,23 @@ const ROWS: Row[] = [
   ['root-cause', 'Which step finds the underlying reason an incident happened?', ['Root cause analysis', 'Containment', 'Threat hunting', 'Tabletop'], 0, 'Fix the cause, not only the symptom.'],
   ['threat-hunting', 'Analysts search proactively for attackers who have not triggered any alert. What is this?', ['Threat hunting', 'Vulnerability scanning', 'Pen testing', 'Tabletop exercise'], 0, 'Hunting assumes compromise.'],
   ['tabletop', 'Managers talk through a ransomware scenario in a meeting room, without touching systems. What is this?', ['Tabletop exercise', 'Simulation', 'Failover test', 'Parallel processing'], 0, 'Discussion-based exercise.'],
+  // 4.9 data sources
+  ['firewall-logs', 'Lantern shows many denied connections from one outside address to port 3389. Which log source recorded the denies?', ['Application logs', 'Firewall logs', 'OS security logs', 'Metadata'], 1, 'Firewalls log allowed and denied connections by address and port.'],
+  ['endpoint-logs', 'You need to know which process on a laptop opened a connection to a strange domain. Which source helps most?', ['Endpoint (EDR) logs', 'NetFlow', 'Vulnerability scan output', 'Dashboard'], 0, 'Endpoint logs tie network activity to the process that made it.'],
+  ['os-logs', 'Windows event 4625 appears hundreds of times on a server. Which source is this?', ['IPS logs', 'Application logs', 'OS security logs', 'Firewall logs'], 2, '4625 is a failed logon in the Windows Security log.'],
+  ['packet-capture', 'Which data source lets you see the exact bytes sent in a suspicious session?', ['NetFlow', 'Packet capture', 'Automated report', 'Metadata'], 1, 'A packet capture holds full payloads; flow data only holds summaries.'],
+  ['metadata', 'An email investigation looks at sender, recipient, time and size, but not the body. What is being analysed?', ['Metadata', 'Packet capture', 'Application logs', 'Dashboards'], 0, 'Metadata is data about the data: who, when, how big.'],
+  ['ids-logs', 'Which source records signature matches such as a known exploit pattern crossing the network?', ['OS logs', 'IPS/IDS logs', 'Vulnerability scans', 'Endpoint logs'], 1, 'IDS and IPS log the signatures and anomalies they detect.'],
+  ['vuln-scan-output', 'The board asks which servers still have critical findings. Which source answers that?', ['Packet capture', 'Firewall logs', 'Vulnerability scan output', 'NetFlow'], 2, 'Scan output lists findings per host with severity.'],
+  ['application-logs', 'A web app records every failed password reset with the username. Which source is this?', ['Application logs', 'OS logs', 'Network logs', 'IDS logs'], 0, 'The application itself writes these events.'],
+  ['dashboards', 'Efua wants one screen showing open incidents, top alerts and patch status at a glance. What should you build?', ['A packet capture', 'A dashboard', 'A honeypot', 'A runbook'], 1, 'Dashboards summarise many sources visually for quick decisions.'],
+  // 4.2, 4.4, 4.7 extras
+  ['sanitization', 'Old laptops will be donated to a school. What must happen to their drives first?', ['Sanitisation', 'Encryption only', 'Reimaging the OS', 'Defragmenting'], 0, 'Sanitisation removes data so it cannot be recovered, and the drive can be reused.'],
+  ['certification-disposal', 'A shredding vendor destroys SikaRail\'s failed disks. What document proves it was done?', ['SLA', 'Certificate of destruction', 'NDA', 'MOU'], 1, 'The certificate is the audit evidence of destruction.'],
+  ['alert-tuning', 'Analysts ignore a rule that fires 400 times a day, all benign. What is the best fix?', ['Delete the SIEM', 'Tune the rule to cut false positives', 'Raise every alert to critical', 'Turn off logging'], 1, 'Tuning keeps the detection while removing the noise that causes alert fatigue.'],
+  ['agent-agentless', 'A scanner logs into each server over the network to check patches, with nothing installed on the host. This is:', ['Agent-based', 'Agentless', 'Passive', 'Out-of-band'], 1, 'Agentless tools use remote credentials instead of installed software.'],
+  ['guardrails', 'An automation script may disable accounts, but never more than five per hour without a human. What is that limit?', ['A guard rail', 'A backout plan', 'A SLA', 'Technical debt'], 0, 'Guard rails stop automation from doing damage at machine speed.'],
+  ['automation-risks', 'Which is a risk, not a benefit, of security automation?', ['Faster response', 'Consistent baselines', 'A single point of failure', 'Staff freed for harder work'], 2, 'If the automation breaks, everything that depends on it breaks too.'],
   // ---------- Domain 5: Program management ----------
   ['ale', 'SLE is GH₵40,000 and ARO is 0.5. What is the ALE?', ['GH₵20,000', 'GH₵80,000', 'GH₵40,000', 'GH₵400,000'], 0, 'ALE = SLE × ARO.'],
   ['sle', 'An asset worth GH₵200,000 loses 25% of its value in one incident. What is the SLE?', ['GH₵50,000', 'GH₵25,000', 'GH₵200,000', 'GH₵800,000'], 0, 'SLE = asset value × exposure factor.'],
@@ -161,6 +178,10 @@ const ROWS: Row[] = [
   ['phishing-campaign', 'Which awareness activity sends staff safe, simulated phishing emails to measure clicks?', ['Phishing campaign', 'Tabletop', 'Pen test', 'Bug bounty'], 0, 'Simulated phishing measures and teaches.'],
   ['pci-dss', 'Which standard applies to organisations that store or process payment card data?', ['PCI DSS', 'GDPR', 'HIPAA', 'ISO 27701'], 0, 'Payment Card Industry Data Security Standard.'],
   ['due-diligence', 'Before signing a vendor, SikaRail checks its finances, breaches and controls. What is this?', ['Due diligence', 'Due care', 'Right to audit', 'Conflict of interest'], 0, 'Investigate before committing.'],
+  // 5.6 awareness extras
+  ['awareness-metrics', 'After a year of training, how can the team best show it worked?', ['Count the posters', 'Track phishing-test click and report rates', 'Ask staff if they liked it', 'Measure training video length'], 1, 'Falling click rates and rising report rates are measurable outcomes.'],
+  ['reporting-culture', 'A cashier clicked a bad link and is afraid to say so. What does a good programme do?', ['Punish every click', 'Make reporting quick and blame-free', 'Hide the incident', 'Remove email access'], 1, 'Fast, blame-free reporting shortens the attacker\'s window.'],
+  ['hybrid-work', 'Staff now work from home and cafés. Which training topic matters most for this change?', ['Badge tailgating', 'Public Wi-Fi and shoulder surfing', 'Data centre cooling', 'Tape rotation'], 1, 'Remote work brings new places where data can be overheard or intercepted.'],
 ]
 
 export const BANK: BankQ[] = ROWS.map(([concept, q, options, answer, why]) => ({ concept, q, options, answer, why }))

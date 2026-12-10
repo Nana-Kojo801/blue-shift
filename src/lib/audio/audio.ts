@@ -87,6 +87,8 @@ export function unlockAudio() {
   resumeSynth()
   const ctx = Howler.ctx
   if (ctx && ctx.state === 'suspended') void ctx.resume()
+  // SFX files are tiny (~200 KB total): decode them all now so the first hit has no lag.
+  for (const [name, url] of Object.entries(SFX_URLS)) if (!sfxCache.has(name)) sfxCache.set(name, new Howl({ src: [url], preload: true }))
 }
 
 export const audioStatus = () => ({ sfx: Object.keys(SFX_URLS), music: Object.keys(MUSIC_URLS) })

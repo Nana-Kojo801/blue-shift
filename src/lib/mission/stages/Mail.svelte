@@ -50,7 +50,7 @@
 </script>
 
 <div class="flex h-full flex-col">
-  <div class="grid min-h-0 flex-1 grid-cols-[300px_1fr] gap-px bg-ink-950/50">
+  <div class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] grid-cols-[300px_1fr] gap-px bg-ink-950/50">
     <!-- queue -->
     <aside class="no-scrollbar overflow-y-auto bg-ink-900/70">
       <div class="hud-label flex items-center justify-between px-4 py-3">Quarantine <span class="font-mono text-mist-200">{arrived.filter((m) => !verdict[m.id]).length} pending</span></div>

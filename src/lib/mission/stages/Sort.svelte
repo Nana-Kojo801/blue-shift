@@ -109,7 +109,7 @@
     {/if}
 
     <!-- bins -->
-    <div class="grid min-h-0 flex-1 gap-3" style="grid-template-columns:repeat({stage.bins.length},minmax(0,1fr))">
+    <div class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-3" style="grid-template-columns:repeat({stage.bins.length},minmax(0,1fr))">
       {#each stage.bins as b, bi (b.id)}
         {@const c = TONE[b.tone ?? 'cyan']}
         <div class="chamfer relative flex min-h-0 flex-col overflow-hidden bg-ink-900/70 ring-1 transition {over === b.id ? 'ring-amber-400/70' : 'ring-white/[.06]'} {picked || current ? 'cursor-pointer hover:bg-ink-800/80' : ''}"

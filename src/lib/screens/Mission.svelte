@@ -18,7 +18,7 @@
   import { save } from '$lib/state/save.svelte'
   import { game } from '$lib/state/game.svelte'
   import { settings } from '$lib/state/settings.svelte'
-  import { sfx, music } from '$lib/audio/audio'
+  import { sfx, music, type MusicName } from '$lib/audio/audio'
 
   /**
    * The mission runner. Brief (cast over the painting) → stages (each a reusable engine inside
@@ -61,12 +61,15 @@
   let timeLeft = $state(0)
   let timerIv: ReturnType<typeof setInterval> | undefined
 
+  /** Bosses fight, frantic missions race, build missions plan, the rest investigate. */
+  const trackFor = (m: Mission): MusicName => (m.boss ? 'boss' : m.pace === 'frantic' ? 'incident' : m.pace === 'build' ? 'map' : 'investigate')
+
   onMount(() => {
     loadMission(router.current.param).then((m) => {
       if (!m) { missing = true; return }
       mission = m
       if (m.meter) meter = m.meter.start
-      music(m.boss ? 'boss' : m.pace === 'frantic' ? 'incident' : 'investigate')
+      music(trackFor(m))
       game.shift = { n: m.shift, name: '', objective: m.title }
     })
     return () => { clearInterval(meterIv); clearInterval(timerIv) }
@@ -155,7 +158,7 @@
     attempts = []; outcome = null; li = 0; si = 0; attempt = 0
     if (mission!.meter) meter = mission!.meter.start
     phase = 'brief'
-    music(mission!.boss ? 'boss' : 'investigate')
+    music(trackFor(mission!))
   }
   const fmtMeter = (v: number) => {
     const u = mission?.meter?.unit

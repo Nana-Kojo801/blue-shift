@@ -34,7 +34,7 @@
 </script>
 
 <div class="flex h-full flex-col">
-  <div class="grid min-h-0 flex-1 grid-cols-[1fr_380px] gap-px bg-ink-950/50">
+  <div class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] grid-cols-[1fr_380px] gap-px bg-ink-950/50">
     <div class="no-scrollbar grid content-start gap-2 overflow-y-auto bg-ink-900/55 p-5 sm:grid-cols-2">
       {#each stage.toggles as t, i (t.id)}
         {@const res = checked || probing >= i ? (on[t.id] === t.should ? 'ok' : 'bad') : null}

@@ -209,7 +209,7 @@
 </script>
 
 <div class="flex h-full flex-col">
-    <div class="grid min-h-0 flex-1 grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-px bg-ink-950/60">
+    <div class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-px bg-ink-950/60">
       <!-- ============ live topology ============ -->
       <section class="relative flex min-h-0 flex-col bg-ink-900/50">
         <div class="flex items-center gap-2 border-b border-white/5 px-4 py-2.5">
