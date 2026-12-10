@@ -189,30 +189,33 @@ export function makeScenario(kind: ScenarioKind, seed = 701): Scenario {
     }
 
     case 'flood': {
-      // DDoS: request flood from thousands of sources against the payments API.
+      // Reflected DNS amplification against the edge, hiding RDP attempts on a management host.
       let blocked = false
-      const flood = (t: number) => mk(t, 'web', 'nginx', 'edge-lb', { src_ip: `203.0.113.${ri(250)}`, uri: '/api/v1/pay', status: r() < 0.6 ? 503 : 200, ua: pick(['Go-http-client/1.1', 'curl/8.4', 'Mozilla/5.0']), country: pick(['US', 'BR', 'VN', 'ID', 'RU', 'IN']) })
+      const RDP_IP = '203.0.113.66'
+      const flood = (t: number) => mk(t, 'netflow', 'flow', 'edge-rtr', { src_ip: `198.51.100.${64 + ri(180)}`, src_port: 53, dest_ip: '198.51.100.10', dest_port: 1024 + ri(60000), proto: 'udp', bytes: 2800 + ri(1200), app: 'dns' })
+      const rdp = (t: number) => mk(t, 'netflow', 'flow', 'edge-rtr', { src_ip: RDP_IP, src_port: 40000 + ri(20000), dest_ip: '10.99.0.5', dest_port: 3389, proto: 'tcp', bytes: 60 + ri(400), app: 'rdp' })
+      const normal = (t: number) => mk(t, 'netflow', 'flow', 'edge-rtr', { src_ip: `192.0.2.${ri(200)}`, src_port: 30000 + ri(30000), dest_ip: '198.51.100.10', dest_port: 443, proto: 'tcp', bytes: 900 + ri(4000), app: 'https' })
       return {
-        kind, hot: ['503', '/api/v1/pay'], fields: ['src_ip', 'uri', 'status', 'country'],
+        kind, hot: ['3389', RDP_IP, 'dns'], fields: ['src_ip', 'dest_port', 'app', 'proto'],
         history(now, minutes) {
           const out: LogEvent[] = []
           const start = now - minutes * 60_000
           for (let t = start; t < now; t += 300 + ri(700)) {
-            out.push(mk(t, 'web', 'nginx', 'edge-lb', { src_ip: `192.0.2.${ri(200)}`, uri: pick(['/', '/login', '/api/v1/balance', '/api/v1/pay']), status: 200, ua: 'Mozilla/5.0', country: 'GH' }))
-            if (t > now - 5 * 60_000) for (let k = 0; k < 5; k++) out.push(flood(t + k * 40))
+            out.push(normal(t))
+            if (t > now - 6 * 60_000) { for (let k = 0; k < 6; k++) out.push(flood(t + k * 30)); if (r() < 0.25) out.push(rdp(t + 7)) }
           }
           return out
         },
-        next(now) { const o: LogEvent[] = []; if (!blocked) for (let k = 0; k < 6; k++) o.push(flood(now - ri(500))); if (r() < 0.5) o.push(mk(now, 'web', 'nginx', 'edge-lb', { src_ip: `192.0.2.${ri(200)}`, uri: '/', status: 200, ua: 'Mozilla/5.0', country: 'GH' })); return o },
+        next(now) { const o: LogEvent[] = []; if (!blocked) for (let k = 0; k < 6; k++) o.push(flood(now - ri(500))); if (r() < 0.3) o.push(rdp(now)); if (r() < 0.5) o.push(normal(now)); return o },
         block() { blocked = true },
-        start: 'index=web | stats count dc(src_ip) as sources by uri | sort -count',
+        start: 'index=netflow | stats count sum(bytes) as bytes by app | sort -bytes',
         chips: [
-          { label: 'Hits by endpoint', q: 'index=web | stats count dc(src_ip) as sources by uri | sort -count' },
-          { label: 'Errors', q: 'index=web status=503 | stats count by country' },
-          { label: 'Top talkers', q: 'index=web uri=/api/v1/pay | stats count by src_ip | sort -count | head 5' },
+          { label: 'Volume by app', q: 'index=netflow | stats count sum(bytes) as bytes by app | sort -bytes' },
+          { label: 'DNS reflectors', q: 'index=netflow app=dns | stats count dc(src_ip) as reflectors by dest_ip' },
+          { label: 'Ignore DNS', q: 'index=netflow app!=dns app!=https | stats count by src_ip dest_ip dest_port' },
         ],
-        pattern: 'Thousands of sources, one target: volume, not cleverness.',
-        bad: (e) => e.fields.status === 503 || (e.fields.country !== 'GH' && e.fields.uri === '/api/v1/pay'),
+        pattern: 'Look past the loudest traffic. Filter it out and see what is left.',
+        bad: (e) => e.fields.app === 'dns' || e.fields.dest_port === 3389,
       }
     }
   }
